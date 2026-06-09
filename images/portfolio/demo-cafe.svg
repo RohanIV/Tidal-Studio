@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#F5F5F7"/>
+  <rect x="40" y="40" width="720" height="60" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <rect x="60" y="58" width="80" height="24" rx="4" fill="#2563EB"/>
+  <rect x="580" y="58" width="60" height="12" rx="3" fill="#E5E7EB"/>
+  <rect x="660" y="58" width="60" height="12" rx="3" fill="#E5E7EB"/>
+  <rect x="40" y="120" width="720" height="200" rx="8" fill="#1A1A2E"/>
+  <text x="400" y="230" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="32" font-weight="700">Harbour Café</text>
+  <rect x="40" y="340" width="220" height="120" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <rect x="290" y="340" width="220" height="120" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <rect x="540" y="340" width="220" height="120" rx="8" fill="#FFFFFF" stroke="#E5E7EB"/>
+</svg>

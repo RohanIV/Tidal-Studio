@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#1A1A2E"/>
+  <rect x="40" y="40" width="720" height="50" rx="6" fill="#252540"/>
+  <rect x="60" y="55" width="90" height="20" rx="3" fill="#2563EB"/>
+  <rect x="40" y="110" width="460" height="350" rx="8" fill="#252540"/>
+  <rect x="520" y="110" width="240" height="160" rx="8" fill="#252540"/>
+  <rect x="520" y="290" width="240" height="170" rx="8" fill="#252540"/>
+  <text x="270" y="290" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="28" font-weight="700">Lens &amp; Light</text>
+  <text x="270" y="325" text-anchor="middle" fill="#6B7280" font-family="system-ui,sans-serif" font-size="16">Photography Portfolio</text>
+</svg>

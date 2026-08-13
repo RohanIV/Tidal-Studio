@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="en-GB">
+  <!DOCTYPE html>
+<html lang="en-GB" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -37,7 +37,22 @@
 
   <header class="header">
     <div class="container header__inner">
-      <a href="#hero" class="header__logo">Tidal Studio</a>
+      <a href="#hero" class="header__logo">
+        <img
+          class="header__logo-img header__logo-img--dark"
+          src="/images/logo/Logo%20Transparent%20Dark.png"
+          alt="Tidal Studio"
+          width="180"
+          height="40"
+        >
+        <img
+          class="header__logo-img header__logo-img--light"
+          src="/images/logo/Logo%20Transparent%20Light.png"
+          alt="Tidal Studio"
+          width="180"
+          height="40"
+        >
+      </a>
 
       <nav class="nav" aria-label="Main navigation">
         <ul class="nav__list">
@@ -72,6 +87,23 @@
     </div>
 
     <nav id="mobile-nav" class="nav--mobile" aria-label="Mobile navigation">
+      <div class="nav-mobile__top">
+        <button type="button" class="theme-toggle" aria-label="Switch to light mode">
+          <svg class="theme-toggle__icon theme-toggle__icon--sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg class="theme-toggle__icon theme-toggle__icon--moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button type="button" class="nav-close" aria-label="Close menu">
+          <span class="nav-close__icon" aria-hidden="true"></span>
+        </button>
+      </div>
       <ul class="nav__list">
         <li><a href="#services" class="nav__link">Services</a></li>
         <li><a href="#how-it-works" class="nav__link">How it works</a></li>
@@ -93,7 +125,7 @@
       </div>
     </section>
 
-    <section id="services" class="section section--surface">
+    <!-- <section id="services" class="section section--surface">
       <div class="container">
         <header class="section__header fade-in">
           <h2 class="section__title">Services</h2>
@@ -104,66 +136,98 @@
           <article class="tier-card fade-in">
             <h3 class="tier-card__name">Starter</h3>
             <p class="tier-card__price">£250–£350</p>
-            <p class="tier-card__desc">A clean web presence to get you online fast.</p>
             <ul class="tier-card__features">
-              <li>1–3 pages</li>
-              <li>Contact form</li>
+              <li>Up to 3 pages</li>
+              <li>Up to 2 features</li>
+              <li>1 revision round</li>
               <li>Mobile responsive</li>
+              <li>Files handed over at completion</li>
               <li>Netlify deployment included</li>
+              <li>Pay when finished</li>
+              <li>Source code included</li>
+              <li>Basic SEO setup</li>
+              <li>Cross-browser tested</li>
             </ul>
           </article>
 
           <article class="tier-card tier-card--featured fade-in">
             <h3 class="tier-card__name">Standard</h3>
             <p class="tier-card__price">£400–£600</p>
-            <p class="tier-card__desc">More room to show what you do and stand out.</p>
             <ul class="tier-card__features">
-              <li>4–6 pages</li>
-              <li>Custom sections</li>
-              <li>Basic animations</li>
-              <li>Two revision rounds</li>
+              <li>Up to 6 pages</li>
+              <li>Up to 5 features</li>
+              <li>2 revision rounds</li>
+              <li>Mobile responsive</li>
+              <li>Files handed over at completion</li>
+              <li>Netlify deployment included</li>
+              <li>Pay when finished</li>
+              <li>Source code included</li>
+              <li>Basic SEO setup</li>
+              <li>Cross-browser tested</li>
             </ul>
           </article>
 
           <article class="tier-card fade-in">
             <h3 class="tier-card__name">Custom</h3>
             <p class="tier-card__price">£600+</p>
-            <p class="tier-card__desc">Larger or more complex projects — quoted individually.</p>
             <ul class="tier-card__features">
-              <li>Tailored scope</li>
-              <li>Quote on request</li>
-              <li>50% deposit to start</li>
+              <li>7+ pages</li>
+              <li>Unlimited features</li>
+              <li>3 revision rounds</li>
+              <li>Mobile responsive</li>
               <li>Files handed over at completion</li>
+              <li>Netlify deployment included</li>
+              <li>Pay when finished</li>
+              <li>Source code included</li>
+              <li>Basic SEO setup</li>
+              <li>Cross-browser tested</li>
             </ul>
           </article>
         </div>
       </div>
-    </section>
+    </section> -->
 
     <section id="how-it-works" class="section">
-      <div class="container">
+      <div class="steps-container">
         <header class="section__header fade-in">
           <h2 class="section__title">How it works</h2>
-          <p class="section__subtitle">A straightforward process from first message to finished site.</p>
         </header>
 
         <div class="steps">
           <div class="step fade-in">
             <div class="step__number">1</div>
-            <h3 class="step__title">Fill in the form</h3>
-            <p class="step__text">Tell me about your business, what you need, and your budget. Takes five minutes.</p>
+            <h3 class="step__title">Get a quote</h3>
+            <p class="step__text">Fill in the short form with your details and project needs. I'll reply within 48 hours with a fixed price.</p>
           </div>
 
           <div class="step fade-in">
             <div class="step__number">2</div>
-            <h3 class="step__title">I build it</h3>
-            <p class="step__text">Once your deposit is received, I build your site and share a live preview link for review.</p>
+            <h3 class="step__title">Meeting</h3>
+            <p class="step__text">A quick call or email exchange to lock in content, design references, and timelines before any work begins.</p>
           </div>
 
           <div class="step fade-in">
             <div class="step__number">3</div>
-            <h3 class="step__title">You get your site</h3>
-            <p class="step__text">Final payment, then your files and deployment. You own everything — no ongoing tie-ins.</p>
+            <h3 class="step__title">I build it</h3>
+            <p class="step__text">I build your custom site from scratch — clean code, mobile-ready, no page builders. No payment needed to start.</p>
+          </div>
+
+          <div class="step fade-in">
+            <div class="step__number">4</div>
+            <h3 class="step__title">Review &amp; Refine</h3>
+            <p class="step__text">You get a live preview link to review. Share feedback in writing and I'll work through your included revision rounds.</p>
+          </div>
+
+          <div class="step fade-in">
+            <div class="step__number">5</div>
+            <h3 class="step__title">Final payment</h3>
+            <p class="step__text">Once you're happy with the finished site, you pay the fixed quote in full — simple and clear.</p>
+          </div>
+
+          <div class="step fade-in">
+            <div class="step__number">6</div>
+            <h3 class="step__title">Go live</h3>
+            <p class="step__text">I deploy your site, hand over the files, and help point your domain. You own everything — no retainers or lock-in.</p>
           </div>
         </div>
       </div>
@@ -173,34 +237,25 @@
       <div class="container">
         <header class="section__header fade-in">
           <h2 class="section__title">Portfolio</h2>
-          <p class="section__subtitle">Example builds showing the kind of sites Tidal Studio delivers. Replace these links with your live demos when ready.</p>
+          <p class="section__subtitle">A selection of live sites built for real clients.</p>
         </header>
 
         <div class="portfolio-grid">
           <article class="portfolio-card fade-in">
-            <img class="portfolio-card__image" src="/images/portfolio/demo-cafe.svg" alt="Harbour Café website preview" width="800" height="500">
+            <img class="portfolio-card__image" src="/images/thumbnail/Nightpress_Logo_White.png" alt="Nightpress Security website preview" width="800" height="500">
             <div class="portfolio-card__body">
-              <h3 class="portfolio-card__title">Harbour Café</h3>
-              <p class="portfolio-card__desc">Starter tier — local café with menu, hours, and contact form.</p>
-              <a href="https://tidal-demo-cafe.netlify.app" class="portfolio-card__link" target="_blank" rel="noopener noreferrer">View demo site →</a>
+              <h3 class="portfolio-card__title">Nightpress Security</h3>
+              <p class="portfolio-card__desc">Business site for a security company — services, gallery, testimonials, careers, and contact.</p>
+              <a href="https://nightpress.co.uk/" class="portfolio-card__link" target="_blank" rel="noopener noreferrer">View live site →</a>
             </div>
           </article>
 
           <article class="portfolio-card fade-in">
-            <img class="portfolio-card__image" src="/images/portfolio/demo-salon.svg" alt="Studio Bloom website preview" width="800" height="500">
+            <img class="portfolio-card__image" src="/images/thumbnail/KDW.png" alt="Kelly and Desiree wedding website preview" width="800" height="500">
             <div class="portfolio-card__body">
-              <h3 class="portfolio-card__title">Studio Blooms</h3>
-              <p class="portfolio-card__desc">Standard tier — hair salon with services, gallery, and booking info.</p>
-              <a href="https://tidal-demo-salon.netlify.app" class="portfolio-card__link" target="_blank" rel="noopener noreferrer">View demo site →</a>
-            </div>
-          </article>
-
-          <article class="portfolio-card fade-in">
-            <img class="portfolio-card__image" src="/images/portfolio/demo-creative.svg" alt="Lens &amp; Light website preview" width="800" height="500">
-            <div class="portfolio-card__body">
-              <h3 class="portfolio-card__title">Lens &amp; Light</h3>
-              <p class="portfolio-card__desc">Standard tier — photographer portfolio with gallery and about page.</p>
-              <a href="https://tidal-demo-creative.netlify.app" class="portfolio-card__link" target="_blank" rel="noopener noreferrer">View demo site →</a>
+              <h3 class="portfolio-card__title">K&amp;D Wedding</h3>
+              <p class="portfolio-card__desc">Wedding invitation site with multi-step RSVP, guest management, and confirmation emails.</p>
+              <a href="http://kellyanddesireewedding.web.app/" class="portfolio-card__link" target="_blank" rel="noopener noreferrer">View live site →</a>
             </div>
           </article>
         </div>
@@ -236,117 +291,45 @@
               <label>Don't fill this out: <input name="bot-field"></label>
             </p>
 
-            <div class="form-progress" aria-live="polite">
-              <span class="form-progress__text">Step 1 of 6</span>
-              <div class="form-progress__bar">
-                <div class="form-progress__fill"></div>
-              </div>
+            <div class="form-group">
+              <label for="name">Your name</label>
+              <input type="text" id="name" name="name" required autocomplete="name">
             </div>
 
-            <!-- Step 1: Business -->
-            <fieldset class="form-step is-active">
-              <legend class="form-step__title">Tell me about your business</legend>
+            <div class="form-group">
+              <label for="email">Email address</label>
+              <input type="email" id="email" name="email" required autocomplete="email">
+            </div>
 
-              <div class="form-group">
-                <label for="business">Business name</label>
-                <input type="text" id="business" name="business" required>
-              </div>
+            <div class="form-group">
+              <label for="business">Business name</label>
+              <input type="text" id="business" name="business" required>
+            </div>
 
-              <div class="form-group">
-                <label for="description">What do you do?</label>
-                <textarea id="description" name="description" placeholder="A few sentences about your business and what you offer." required></textarea>
-              </div>
-            </fieldset>
+            <div class="form-group">
+              <label for="message">Tell me about your project</label>
+              <textarea id="message" name="message" placeholder="What do you need? Pages, timeline, anything useful…" required></textarea>
+            </div>
 
-            <!-- Step 2: Logo -->
-            <fieldset class="form-step">
-              <legend class="form-step__title">Do you have a logo?</legend>
-
-              <div class="form-group">
-                <div class="radio-group">
-                  <label><input type="radio" name="logo" value="Yes"> Yes, I have a logo</label>
-                  <label><input type="radio" name="logo" value="No"> No, but I don't need one designed</label>
-                  <label><input type="radio" name="logo" value="Need one"> No — I need one (I can refer you to a designer)</label>
-                </div>
-              </div>
-            </fieldset>
-
-            <!-- Step 3: Pages -->
-            <fieldset class="form-step">
-              <legend class="form-step__title">Which pages do you need?</legend>
-
-              <div class="form-group">
-                <div class="checkbox-group">
-                  <label><input type="checkbox" name="pages" value="Home"> Home</label>
-                  <label><input type="checkbox" name="pages" value="About"> About</label>
-                  <label><input type="checkbox" name="pages" value="Services"> Services</label>
-                  <label><input type="checkbox" name="pages" value="Gallery"> Gallery</label>
-                  <label><input type="checkbox" name="pages" value="Contact"> Contact</label>
-                  <label><input type="checkbox" name="pages" value="Other"> Other</label>
-                </div>
-              </div>
-            </fieldset>
-
-            <!-- Step 4: References -->
-            <fieldset class="form-step">
-              <legend class="form-step__title">Websites you like the look of</legend>
-
-              <div class="form-group">
-                <label for="references">Reference URLs <span class="hint">(optional)</span></label>
-                <textarea id="references" name="references" placeholder="Paste any website URLs you like — helps me understand your taste."></textarea>
-              </div>
-            </fieldset>
-
-            <!-- Step 5: Budget & timeline -->
-            <fieldset class="form-step">
-              <legend class="form-step__title">Budget and timeline</legend>
-
-              <div class="form-group">
-                <label>Rough budget</label>
-                <div class="radio-group">
-                  <label><input type="radio" name="budget" value="£250–£350"> £250–£350 (Starter)</label>
-                  <label><input type="radio" name="budget" value="£400–£600"> £400–£600 (Standard)</label>
-                  <label><input type="radio" name="budget" value="£600+"> £600+ (Custom)</label>
-                  <label><input type="radio" name="budget" value="Not sure"> Not sure yet</label>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="deadline">When do you need it by?</label>
-                <input type="text" id="deadline" name="deadline" placeholder="e.g. End of July, or a specific date">
-              </div>
-
-              <div class="form-group">
-                <label for="notes">Anything else I should know? <span class="hint">(optional)</span></label>
-                <textarea id="notes" name="notes" placeholder="Content you already have, special requirements, questions…"></textarea>
-              </div>
-            </fieldset>
-
-            <!-- Step 6: Contact details -->
-            <fieldset class="form-step">
-              <legend class="form-step__title">Your details</legend>
-
-              <div class="form-group">
-                <label for="name">Your name</label>
-                <input type="text" id="name" name="name" required>
-              </div>
-
-              <div class="form-group">
-                <label for="email">Email address</label>
-                <input type="email" id="email" name="email" required>
-              </div>
-            </fieldset>
+            <div class="form-group">
+              <label for="budget">Rough budget <span class="hint">(optional)</span></label>
+              <select id="budget" name="budget">
+                <option value="">Prefer not to say</option>
+                <option value="£250–£350">£250–£350 (Starter)</option>
+                <option value="£400–£600">£400–£600 (Standard)</option>
+                <option value="£600+">£600+ (Custom)</option>
+                <option value="Not sure">Not sure yet</option>
+              </select>
+            </div>
 
             <div class="form-actions">
-              <button type="button" class="btn-secondary" data-action="back" style="display: none;">Back</button>
-              <button type="button" class="btn-primary" data-action="next">Next</button>
-              <button type="submit" class="btn-primary" data-action="submit" style="display: none;">Send enquiry</button>
+              <button type="submit" class="btn-primary">Send enquiry</button>
             </div>
           </form>
 
           <div class="form-success" role="status">
             <h3 class="form-success__title">Thanks — I've got your enquiry.</h3>
-            <p class="form-success__text">I'll review your answers and reply within 48 hours with a fixed quote.</p>
+            <p class="form-success__text">I'll reply within 48 hours with a fixed quote.</p>
           </div>
         </div>
       </div>
@@ -362,16 +345,11 @@
 
   <!-- Hidden form for Netlify build-time form detection -->
   <form name="quote" netlify netlify-honeypot="bot-field" hidden>
-    <input type="text" name="business">
-    <input type="text" name="description">
-    <input type="text" name="logo">
-    <input type="text" name="pages">
-    <input type="text" name="references">
-    <input type="text" name="budget">
-    <input type="text" name="deadline">
-    <input type="text" name="notes">
     <input type="text" name="name">
     <input type="email" name="email">
+    <input type="text" name="business">
+    <input type="text" name="message">
+    <input type="text" name="budget">
   </form>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>

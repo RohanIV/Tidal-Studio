@@ -4,6 +4,7 @@ import {
   handleAuthCallback,
   login,
   logout,
+  refreshSession,
   updateUser,
 } from 'https://esm.sh/@netlify/identity@2.0.1'
 
@@ -46,7 +47,13 @@ export async function bootstrapAuth() {
 }
 
 export async function loginWithPassword(email, password) {
-  return login(email, password)
+  const user = await login(email, password)
+  try {
+    await refreshSession()
+  } catch {
+    // Session from login is still usable if refresh is unavailable
+  }
+  return (await getUser()) || user
 }
 
 export async function acceptInviteWithPassword(token, password) {
@@ -70,13 +77,21 @@ export function isAdminUser(user) {
 }
 
 export async function requireAppSession({ adminOnly = false } = {}) {
-  const user = await getUser()
+  let user = await getUser()
+  if (user) {
+    try {
+      await refreshSession()
+      user = (await getUser()) || user
+    } catch {
+      // keep existing session
+    }
+  }
   if (!user) {
     window.location.href = '/pages/login.html'
     return null
   }
   if (adminOnly && !isAdminUser(user)) {
-    window.location.href = '/pages/portal.html'
+    window.location.href = '/pages/portal.html?denied=admin'
     return null
   }
   return user

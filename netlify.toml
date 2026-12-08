@@ -9,28 +9,5 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
-[[redirects]]
-  from = "/pages/admin.html"
-  to = "/pages/admin.html"
-  status = 200
-  force = true
-  conditions = { Role = ["admin"] }
-
-[[redirects]]
-  from = "/pages/admin.html"
-  to = "/pages/login.html"
-  status = 401
-  force = true
-
-[[redirects]]
-  from = "/pages/portal.html"
-  to = "/pages/portal.html"
-  status = 200
-  force = true
-  conditions = { Role = ["admin", "client"] }
-
-[[redirects]]
-  from = "/pages/portal.html"
-  to = "/pages/login.html"
-  status = 401
-  force = true
+# App pages are gated in JS + /api/* (Identity roles).
+# Avoid CDN Role redirects here — missing admin role caused a login↔admin loop.

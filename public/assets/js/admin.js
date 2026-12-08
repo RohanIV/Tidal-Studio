@@ -327,7 +327,17 @@ els.logoutBtn.addEventListener('click', async () => {
 })
 
 const user = await requireAppSession({ adminOnly: true })
-if (user) {
+if (!user) {
+  // requireAppSession already redirected non-admins to the portal
+} else {
   els.userLabel.textContent = user.email || user.name || 'Admin'
-  await refreshAll()
+  try {
+    await refreshAll()
+  } catch (err) {
+    if (err.status === 401 || err.status === 403) {
+      window.location.href = '/pages/login.html?next=admin'
+    } else {
+      showMessage(err.message || 'Could not load dashboard', true)
+    }
+  }
 }

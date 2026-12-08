@@ -116,6 +116,27 @@
     } else if (boot.type === 'recovery') {
       setPasswordMode('recovery', boot.user?.email)
     } else if (boot.user) {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('next') === 'admin') {
+        try {
+          const me = await api('/api/me')
+          if (me.isAdmin) {
+            window.location.href = '/pages/admin.html'
+            return
+          }
+          showError(
+            'This account can use the client portal, but it does not have the admin role yet. In Netlify Identity, set app_metadata roles to include "admin", then log out and sign in again.'
+          )
+          subEl.textContent = 'Signed in as ' + (boot.user.email || 'your account') + '.'
+          submitBtn.textContent = 'Open client portal'
+          mode = 'goto-portal'
+          emailField.classList.add('hidden')
+          document.getElementById('password').closest('label').classList.add('hidden')
+          return
+        } catch {
+          // fall through to normal routing
+        }
+      }
       await routeAfterAuth()
     }
 
@@ -128,6 +149,10 @@
       const password = passwordInput.value
 
       try {
+        if (mode === 'goto-portal') {
+          window.location.href = '/pages/portal.html'
+          return
+        }
         if (mode === 'invite') {
           await acceptInviteWithPassword(inviteToken, password)
           showSuccess('Account activated. Redirecting…')

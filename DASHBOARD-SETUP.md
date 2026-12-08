@@ -16,8 +16,13 @@ The lean client CRM is built into this site. Marketing stays on `/`; the app liv
    `https://app.netlify.com/projects/<your-site>/identity` → **Enable Identity**
 2. **Registration** → set to **Invite only** (disable open signup).
 3. Create **your** user (invite yourself or sign up once if needed), then set role **`admin`**:
-   - Identity → Users → your user → App metadata / roles → `admin`
-   - Or after first login, use a Function with `admin.updateUser` if preferred.
+   - Identity → Users → your user → **Edit** → App metadata must include:
+     ```json
+     { "roles": ["admin"] }
+     ```
+   - If the same account was invited as a client, use `{ "roles": ["admin", "client"] }` or replace with `["admin"]`.
+   - **Log out and sign in again** after changing roles (JWT only updates on login/refresh).
+   - A client-only account can use `/pages/portal.html` but will be sent away from `/pages/admin.html`.
 4. Deploy this repo so:
    - `@netlify/database` can provision Netlify Database (credit-based plan required)
    - migrations under `netlify/database/migrations/` apply

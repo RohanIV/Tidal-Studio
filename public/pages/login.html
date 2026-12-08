@@ -24,12 +24,12 @@
       <p class="app-sub" id="login-sub">Access your Tidal Studio dashboard or client portal.</p>
 
       <form id="login-form" class="form-grid">
-        <label>
+        <label id="email-field">
           Email
           <input type="email" name="email" id="email" required autocomplete="username">
         </label>
         <label>
-          Password
+          <span id="password-label">Password</span>
           <input type="password" name="password" id="password" required autocomplete="current-password" minlength="8">
         </label>
         <div class="form-actions">
@@ -46,8 +46,8 @@
       acceptInviteWithPassword,
       api,
       bootstrapAuth,
-      isAdminUser,
       loginWithPassword,
+      setPassword,
     } from '../assets/js/auth.js'
 
     const form = document.getElementById('login-form')
@@ -56,6 +56,12 @@
     const titleEl = document.getElementById('login-title')
     const subEl = document.getElementById('login-sub')
     const submitBtn = document.getElementById('submit-btn')
+    const emailField = document.getElementById('email-field')
+    const emailInput = document.getElementById('email')
+    const passwordInput = document.getElementById('password')
+    const passwordLabel = document.getElementById('password-label')
+
+    let mode = 'login'
     let inviteToken = null
 
     function showError(message) {
@@ -68,6 +74,26 @@
       successEl.textContent = message
       successEl.classList.remove('hidden')
       errorEl.classList.add('hidden')
+    }
+
+    function setPasswordMode(kind, email) {
+      mode = kind
+      titleEl.textContent = kind === 'invite' ? 'Accept invite' : 'Set your password'
+      subEl.textContent =
+        kind === 'invite'
+          ? 'Choose a password to activate your client account.'
+          : 'Choose a password for your Tidal Studio portal.'
+      submitBtn.textContent = kind === 'invite' ? 'Activate account' : 'Save password'
+      passwordLabel.textContent = 'New password'
+      passwordInput.autocomplete = 'new-password'
+      if (email) {
+        emailInput.value = email
+        emailInput.readOnly = true
+      }
+      if (kind === 'recovery') {
+        emailInput.required = false
+        emailField.classList.add('hidden')
+      }
     }
 
     async function routeAfterAuth() {
@@ -86,10 +112,9 @@
     const boot = await bootstrapAuth()
     if (boot.type === 'invite' && boot.token) {
       inviteToken = boot.token
-      titleEl.textContent = 'Accept invite'
-      subEl.textContent = 'Choose a password to activate your client account.'
-      submitBtn.textContent = 'Activate account'
-      document.getElementById('password').autocomplete = 'new-password'
+      setPasswordMode('invite')
+    } else if (boot.type === 'recovery') {
+      setPasswordMode('recovery', boot.user?.email)
     } else if (boot.user) {
       await routeAfterAuth()
     }
@@ -99,13 +124,16 @@
       errorEl.classList.add('hidden')
       submitBtn.disabled = true
 
-      const email = document.getElementById('email').value.trim()
-      const password = document.getElementById('password').value
+      const email = emailInput.value.trim()
+      const password = passwordInput.value
 
       try {
-        if (inviteToken) {
+        if (mode === 'invite') {
           await acceptInviteWithPassword(inviteToken, password)
           showSuccess('Account activated. Redirecting…')
+        } else if (mode === 'recovery') {
+          await setPassword(password)
+          showSuccess('Password saved. Redirecting…')
         } else {
           await loginWithPassword(email, password)
           showSuccess('Signed in. Redirecting…')

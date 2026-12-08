@@ -22,6 +22,13 @@ The lean client CRM is built into this site. Marketing stays on `/`; the app liv
    - `@netlify/database` can provision Netlify Database (credit-based plan required)
    - migrations under `netlify/database/migrations/` apply
 5. Confirm SSL is active on the custom domain before relying on Identity cookies.
+6. **Identity emails** (recommended): Identity → Emails → Invitation / Recovery templates.  
+   Point links at the login page so tokens never land on the marketing homepage only:
+   ```
+   {{ .SiteURL }}/pages/login.html#invite_token={{ .Token }}
+   {{ .SiteURL }}/pages/login.html#recovery_token={{ .Token }}
+   ```
+   The homepage also redirects these tokens to `/pages/login.html` automatically.
 
 ## How to onboard a client
 

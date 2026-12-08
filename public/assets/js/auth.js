@@ -4,6 +4,7 @@ import {
   handleAuthCallback,
   login,
   logout,
+  updateUser,
 } from 'https://esm.sh/@netlify/identity@2.0.1'
 
 export async function api(path, options = {}) {
@@ -31,7 +32,10 @@ export async function api(path, options = {}) {
 export async function bootstrapAuth() {
   const callback = await handleAuthCallback()
   if (callback?.type === 'invite' && callback.token) {
-    return { type: 'invite', token: callback.token }
+    return { type: 'invite', token: callback.token, user: null }
+  }
+  if (callback?.type === 'recovery' && callback.user) {
+    return { type: 'recovery', user: callback.user }
   }
   if (callback?.user) {
     return { type: callback.type || 'session', user: callback.user }
@@ -47,6 +51,10 @@ export async function loginWithPassword(email, password) {
 
 export async function acceptInviteWithPassword(token, password) {
   return acceptInvite(token, password)
+}
+
+export async function setPassword(password) {
+  return updateUser({ password })
 }
 
 export async function logoutUser() {

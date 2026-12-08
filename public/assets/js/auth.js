@@ -2,8 +2,7 @@ import {
   acceptInvite,
   getUser,
   handleAuthCallback,
-  login,
-  logout,
+  hydrateSession,
   refreshSession,
   updateUser,
 } from 'https://esm.sh/@netlify/identity@2.0.1'
@@ -31,6 +30,14 @@ export async function api(path, options = {}) {
 }
 
 export async function bootstrapAuth() {
+  // Drop any credentials that leaked into the query string (failed GET form submit).
+  const url = new URL(window.location.href)
+  if (url.searchParams.has('password') || url.searchParams.has('email')) {
+    url.searchParams.delete('password')
+    url.searchParams.delete('email')
+    window.history.replaceState({}, '', url.pathname + url.search + url.hash)
+  }
+
   const callback = await handleAuthCallback()
   if (callback?.type === 'invite' && callback.token) {
     return { type: 'invite', token: callback.token, user: null }
@@ -42,18 +49,24 @@ export async function bootstrapAuth() {
     return { type: callback.type || 'session', user: callback.user }
   }
 
+  await hydrateSession()
+  try {
+    await refreshSession()
+  } catch {
+    // ignore
+  }
+
   const user = await getUser()
   return { type: user ? 'session' : 'none', user }
 }
 
 export async function loginWithPassword(email, password) {
-  const user = await login(email, password)
-  try {
-    await refreshSession()
-  } catch {
-    // Session from login is still usable if refresh is unavailable
-  }
-  return (await getUser()) || user
+  const result = await api('/api/auth/login', {
+    method: 'POST',
+    body: { email, password },
+  })
+  await hydrateSession()
+  return result
 }
 
 export async function acceptInviteWithPassword(token, password) {
@@ -65,10 +78,16 @@ export async function setPassword(password) {
 }
 
 export async function logoutUser() {
-  await logout()
+  try {
+    await api('/api/auth/logout', { method: 'POST', body: {} })
+  } catch {
+    // continue
+  }
+  await hydrateSession()
 }
 
 export async function currentUser() {
+  await hydrateSession()
   return getUser()
 }
 
@@ -82,21 +101,24 @@ export function isAdminUser(user) {
 }
 
 export async function requireAppSession({ adminOnly = false } = {}) {
+  await hydrateSession()
   let user = await getUser()
-  if (user) {
+
+  if (!user) {
+    // Cookie session may exist even if browser SDK has no local session yet.
     try {
-      await refreshSession()
-      user = (await getUser()) || user
+      const me = await api('/api/me')
+      user = me.user
     } catch {
-      // keep existing session
+      user = null
     }
   }
+
   if (!user) {
     window.location.href = '/pages/login.html' + (adminOnly ? '?next=admin' : '')
     return null
   }
 
-  // Always trust the server for admin checks — browser JWT roles are often stale/incomplete.
   if (adminOnly) {
     try {
       const me = await api('/api/me')
@@ -104,7 +126,7 @@ export async function requireAppSession({ adminOnly = false } = {}) {
         window.location.href = '/pages/portal.html?denied=admin'
         return null
       }
-      return user
+      return me.user || user
     } catch (err) {
       if (err.status === 401) {
         window.location.href = '/pages/login.html?next=admin'
@@ -118,4 +140,4 @@ export async function requireAppSession({ adminOnly = false } = {}) {
   return user
 }
 
-export { getUser, logout }
+export { getUser }

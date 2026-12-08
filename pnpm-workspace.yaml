@@ -1,0 +1,2 @@
+minimumReleaseAgeExclude:
+  - '@netlify/functions@6.2.0'

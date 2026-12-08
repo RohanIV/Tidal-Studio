@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#F7F1EA"/>
+  <rect x="40" y="36" width="720" height="56" rx="8" fill="#FFFFFF" stroke="#E4D5C5"/>
+  <rect x="60" y="52" width="96" height="24" rx="4" fill="#8B5E3C"/>
+  <rect x="560" y="54" width="50" height="10" rx="3" fill="#D9C7B5"/>
+  <rect x="625" y="54" width="50" height="10" rx="3" fill="#D9C7B5"/>
+  <rect x="690" y="52" width="50" height="24" rx="12" fill="#C4783A"/>
+  <rect x="40" y="112" width="720" height="180" rx="10" fill="#5C3A24"/>
+  <text x="400" y="200" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="34" font-weight="700">Ember Bakery</text>
+  <text x="400" y="235" text-anchor="middle" fill="#E8D5C4" font-family="system-ui,sans-serif" font-size="16">Fresh loaves · Pastries · Coffee</text>
+  <rect x="40" y="312" width="220" height="140" rx="10" fill="#FFFFFF" stroke="#E4D5C5"/>
+  <rect x="70" y="340" width="160" height="70" rx="8" fill="#F0E4D8"/>
+  <rect x="90" y="430" width="120" height="10" rx="3" fill="#C4A484"/>
+  <rect x="290" y="312" width="220" height="140" rx="10" fill="#FFFFFF" stroke="#E4D5C5"/>
+  <rect x="320" y="340" width="160" height="70" rx="8" fill="#F0E4D8"/>
+  <rect x="340" y="430" width="120" height="10" rx="3" fill="#C4A484"/>
+  <rect x="540" y="312" width="220" height="140" rx="10" fill="#FFFFFF" stroke="#E4D5C5"/>
+  <rect x="570" y="340" width="160" height="70" rx="8" fill="#F0E4D8"/>
+  <rect x="590" y="430" width="120" height="10" rx="3" fill="#C4A484"/>
+</svg>

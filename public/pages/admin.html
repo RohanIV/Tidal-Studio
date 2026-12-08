@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Tidal Studio</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/app.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem('theme');
+      document.documentElement.setAttribute('data-theme', stored === 'light' ? 'light' : 'dark');
+    })();
+  </script>
+</head>
+<body class="app">
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="app-brand" href="/pages/admin.html">Tidal Studio Admin</a>
+      <div class="app-nav">
+        <span class="muted" id="user-label">…</span>
+        <a class="app-btn app-btn--ghost" href="/pages/portal.html">Portal</a>
+        <button type="button" class="app-btn" id="logout-btn">Log out</button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <h1 class="app-title">Dashboard</h1>
+      <p class="app-sub">Clients, active projects, notes, and uploaded files.</p>
+
+      <section class="stats" aria-label="Overview">
+        <div class="stat">
+          <span class="stat__label">Clients</span>
+          <span class="stat__value" id="stat-clients">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">Active projects</span>
+          <span class="stat__value" id="stat-active">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">In review</span>
+          <span class="stat__value" id="stat-review">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">Files</span>
+          <span class="stat__value" id="stat-files">0</span>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <section class="panel">
+          <div class="panel__header">
+            <h2>Clients</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="app-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Active</th>
+                  <th>Portal</th>
+                </tr>
+              </thead>
+              <tbody id="clients-body"></tbody>
+            </table>
+          </div>
+
+          <h2 style="margin: 1.25rem 0 0.75rem; font-size: 1rem;">Add client</h2>
+          <form id="client-form" class="form-grid">
+            <label>Name <input name="name" required></label>
+            <label>Email <input type="email" name="email" required></label>
+            <label>Phone <input name="phone"></label>
+            <label>Notes <textarea name="notes"></textarea></label>
+            <div class="form-actions">
+              <button type="submit" class="app-btn app-btn--primary">Create client</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel__header">
+            <h2>Projects</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="app-table">
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Client</th>
+                  <th>Status</th>
+                  <th>Tier</th>
+                </tr>
+              </thead>
+              <tbody id="projects-body"></tbody>
+            </table>
+          </div>
+
+          <h2 style="margin: 1.25rem 0 0.75rem; font-size: 1rem;">Add project</h2>
+          <form id="project-form" class="form-grid">
+            <label>Client
+              <select name="client_id" id="project-client-id" required></select>
+            </label>
+            <label>Title <input name="title" required></label>
+            <label>Status
+              <select name="status">
+                <option value="enquiry">Enquiry</option>
+                <option value="quoted">Quoted</option>
+                <option value="deposit_paid">Deposit paid</option>
+                <option value="in_progress">In progress</option>
+                <option value="review">Review</option>
+                <option value="revisions">Revisions</option>
+                <option value="final_payment">Final payment</option>
+                <option value="delivered">Delivered</option>
+                <option value="archived">Archived</option>
+              </select>
+            </label>
+            <label>Tier <input name="tier" placeholder="Starter / Standard / Custom"></label>
+            <label>Quoted price <input name="quoted_price" placeholder="£400"></label>
+            <label>Notes <textarea name="notes"></textarea></label>
+            <div class="form-actions">
+              <button type="submit" class="app-btn app-btn--primary">Create project</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <section class="panel" id="detail-panel">
+        <div class="panel__header">
+          <h2 id="detail-title">Details</h2>
+          <button type="button" class="app-btn hidden" id="invite-btn">Invite to portal</button>
+        </div>
+        <p class="empty" id="detail-empty">Select a client or project to edit notes and status.</p>
+
+        <form id="client-notes-form" class="form-grid hidden">
+          <label>Client notes <textarea name="notes"></textarea></label>
+          <div class="form-actions">
+            <button type="submit" class="app-btn app-btn--primary">Save notes</button>
+          </div>
+        </form>
+
+        <form id="detail-form" class="form-grid hidden">
+          <label>Title <input name="title" required></label>
+          <label>Status
+            <select name="status">
+              <option value="enquiry">Enquiry</option>
+              <option value="quoted">Quoted</option>
+              <option value="deposit_paid">Deposit paid</option>
+              <option value="in_progress">In progress</option>
+              <option value="review">Review</option>
+              <option value="revisions">Revisions</option>
+              <option value="final_payment">Final payment</option>
+              <option value="delivered">Delivered</option>
+              <option value="archived">Archived</option>
+            </select>
+          </label>
+          <label>Tier <input name="tier"></label>
+          <label>Quoted price <input name="quoted_price"></label>
+          <label>Internal notes <textarea name="notes"></textarea></label>
+          <div class="form-actions">
+            <button type="submit" class="app-btn app-btn--primary">Save project</button>
+          </div>
+          <h3 style="margin: 1rem 0 0.5rem; font-size: 0.95rem;">Project files</h3>
+          <ul class="file-list" id="detail-files"></ul>
+        </form>
+
+        <p class="hidden" id="detail-message"></p>
+      </section>
+
+      <section class="panel">
+        <div class="panel__header">
+          <h2>Recent uploads</h2>
+        </div>
+        <ul class="file-list" id="files-list"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="../assets/js/admin.js"></script>
+</body>
+</html>

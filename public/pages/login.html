@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Tidal Studio</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/app.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem('theme');
+      document.documentElement.setAttribute('data-theme', stored === 'light' ? 'light' : 'dark');
+    })();
+  </script>
+</head>
+<body class="app">
+  <main class="app-main">
+    <div class="login-card">
+      <h1 id="login-title">Sign in</h1>
+      <p class="app-sub" id="login-sub">Access your Tidal Studio dashboard or client portal.</p>
+
+      <form id="login-form" class="form-grid">
+        <label>
+          Email
+          <input type="email" name="email" id="email" required autocomplete="username">
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" id="password" required autocomplete="current-password" minlength="8">
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="app-btn app-btn--primary" id="submit-btn">Sign in</button>
+        </div>
+        <p class="error-text hidden" id="error"></p>
+        <p class="success-text hidden" id="success"></p>
+      </form>
+    </div>
+  </main>
+
+  <script type="module">
+    import {
+      acceptInviteWithPassword,
+      api,
+      bootstrapAuth,
+      isAdminUser,
+      loginWithPassword,
+    } from '../assets/js/auth.js'
+
+    const form = document.getElementById('login-form')
+    const errorEl = document.getElementById('error')
+    const successEl = document.getElementById('success')
+    const titleEl = document.getElementById('login-title')
+    const subEl = document.getElementById('login-sub')
+    const submitBtn = document.getElementById('submit-btn')
+    let inviteToken = null
+
+    function showError(message) {
+      errorEl.textContent = message
+      errorEl.classList.remove('hidden')
+      successEl.classList.add('hidden')
+    }
+
+    function showSuccess(message) {
+      successEl.textContent = message
+      successEl.classList.remove('hidden')
+      errorEl.classList.add('hidden')
+    }
+
+    async function routeAfterAuth() {
+      try {
+        const me = await api('/api/me')
+        if (me.isAdmin) {
+          window.location.href = '/pages/admin.html'
+          return
+        }
+        window.location.href = '/pages/portal.html'
+      } catch {
+        window.location.href = '/pages/portal.html'
+      }
+    }
+
+    const boot = await bootstrapAuth()
+    if (boot.type === 'invite' && boot.token) {
+      inviteToken = boot.token
+      titleEl.textContent = 'Accept invite'
+      subEl.textContent = 'Choose a password to activate your client account.'
+      submitBtn.textContent = 'Activate account'
+      document.getElementById('password').autocomplete = 'new-password'
+    } else if (boot.user) {
+      await routeAfterAuth()
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      errorEl.classList.add('hidden')
+      submitBtn.disabled = true
+
+      const email = document.getElementById('email').value.trim()
+      const password = document.getElementById('password').value
+
+      try {
+        if (inviteToken) {
+          await acceptInviteWithPassword(inviteToken, password)
+          showSuccess('Account activated. Redirecting…')
+        } else {
+          await loginWithPassword(email, password)
+          showSuccess('Signed in. Redirecting…')
+        }
+        await routeAfterAuth()
+      } catch (err) {
+        showError(err.message || 'Could not sign in')
+        submitBtn.disabled = false
+      }
+    })
+  </script>
+</body>
+</html>

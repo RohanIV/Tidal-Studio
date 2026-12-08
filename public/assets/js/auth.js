@@ -73,7 +73,12 @@ export async function currentUser() {
 }
 
 export function isAdminUser(user) {
-  return Boolean(user?.roles?.includes('admin') || user?.role === 'admin')
+  const roles = []
+  if (Array.isArray(user?.roles)) roles.push(...user.roles)
+  if (user?.role) roles.push(user.role)
+  if (Array.isArray(user?.appMetadata?.roles)) roles.push(...user.appMetadata.roles)
+  if (user?.appMetadata?.role) roles.push(user.appMetadata.role)
+  return roles.map((role) => String(role).toLowerCase()).includes('admin')
 }
 
 export async function requireAppSession({ adminOnly = false } = {}) {
@@ -87,13 +92,29 @@ export async function requireAppSession({ adminOnly = false } = {}) {
     }
   }
   if (!user) {
-    window.location.href = '/pages/login.html'
+    window.location.href = '/pages/login.html' + (adminOnly ? '?next=admin' : '')
     return null
   }
-  if (adminOnly && !isAdminUser(user)) {
-    window.location.href = '/pages/portal.html?denied=admin'
-    return null
+
+  // Always trust the server for admin checks — browser JWT roles are often stale/incomplete.
+  if (adminOnly) {
+    try {
+      const me = await api('/api/me')
+      if (!me.isAdmin) {
+        window.location.href = '/pages/portal.html?denied=admin'
+        return null
+      }
+      return user
+    } catch (err) {
+      if (err.status === 401) {
+        window.location.href = '/pages/login.html?next=admin'
+        return null
+      }
+      window.location.href = '/pages/portal.html?denied=admin'
+      return null
+    }
   }
+
   return user
 }
 

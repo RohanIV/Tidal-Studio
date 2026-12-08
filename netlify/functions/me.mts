@@ -1,5 +1,12 @@
 import type { Config, Context } from '@netlify/functions'
-import { getLinkedClient, isAdmin, isClient, requireUser } from './lib/auth.mts'
+import {
+  ensureAdminRole,
+  getLinkedClient,
+  isAdmin,
+  isClient,
+  publicUser,
+  requireUser,
+} from './lib/auth.mts'
 import { error, json, methodNotAllowed } from './lib/http.mts'
 
 export default async (req: Request, _context: Context) => {
@@ -8,19 +15,14 @@ export default async (req: Request, _context: Context) => {
   const { user, response } = await requireUser()
   if (response || !user) return response ?? error('Unauthorized', 401)
 
-  const admin = isAdmin(user)
-  const clientRole = isClient(user)
-  const client = admin ? null : await getLinkedClient(user)
+  const synced = await ensureAdminRole(user)
+  const adminUser = isAdmin(synced)
+  const clientRole = isClient(synced)
+  const client = adminUser ? null : await getLinkedClient(synced)
 
   return json({
-    user: {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      roles: user.roles ?? [],
-      role: user.role,
-    },
-    isAdmin: admin,
+    user: publicUser(synced),
+    isAdmin: adminUser,
     isClient: clientRole || Boolean(client),
     client,
   })

@@ -1,4 +1,4 @@
-import { api, logoutUser, requireAppSession } from './auth.js'
+import { api } from './auth.js'
 
 const STATUS_LABELS = {
   enquiry: 'Enquiry',
@@ -22,7 +22,6 @@ const state = {
 
 const els = {
   userLabel: document.getElementById('user-label'),
-  logoutBtn: document.getElementById('logout-btn'),
   statClients: document.getElementById('stat-clients'),
   statActive: document.getElementById('stat-active'),
   statReview: document.getElementById('stat-review'),
@@ -160,8 +159,7 @@ async function openClient(id) {
   els.detailEmpty.classList.add('hidden')
   els.detail.classList.remove('hidden')
   els.detailTitle.textContent = data.client.name
-  els.inviteBtn.classList.remove('hidden')
-  els.inviteBtn.dataset.clientId = String(id)
+  if (els.inviteBtn) els.inviteBtn.classList.add('hidden')
 
   els.detailForm.classList.add('hidden')
   els.clientNotesForm.classList.remove('hidden')
@@ -182,7 +180,7 @@ async function openProject(id) {
   els.detail.classList.remove('hidden')
   els.clientNotesForm.classList.add('hidden')
   els.detailForm.classList.remove('hidden')
-  els.inviteBtn.classList.add('hidden')
+  if (els.inviteBtn) els.inviteBtn.classList.add('hidden')
   els.detailTitle.textContent = p.title
 
   els.detailForm.elements.title.value = p.title
@@ -307,37 +305,9 @@ els.clientNotesForm.addEventListener('submit', async (event) => {
   }
 })
 
-els.inviteBtn.addEventListener('click', async () => {
-  const id = Number(els.inviteBtn.dataset.clientId)
-  els.inviteBtn.disabled = true
-  try {
-    const result = await api(`/api/clients/${id}/invite`, { method: 'POST' })
-    showMessage(result.message || 'Invite sent')
-    await refreshAll()
-  } catch (err) {
-    showMessage(err.message, true)
-  } finally {
-    els.inviteBtn.disabled = false
-  }
-})
-
-els.logoutBtn.addEventListener('click', async () => {
-  await logoutUser()
-  window.location.href = '/pages/login.html'
-})
-
-const user = await requireAppSession({ adminOnly: true })
-if (!user) {
-  // requireAppSession already redirected non-admins to the portal
-} else {
-  els.userLabel.textContent = user.email || user.name || 'Admin'
-  try {
-    await refreshAll()
-  } catch (err) {
-    if (err.status === 401 || err.status === 403) {
-      window.location.href = '/pages/login.html?next=admin'
-    } else {
-      showMessage(err.message || 'Could not load dashboard', true)
-    }
-  }
+if (els.userLabel) els.userLabel.textContent = 'Admin'
+try {
+  await refreshAll()
+} catch (err) {
+  showMessage(err.message || 'Could not load dashboard', true)
 }

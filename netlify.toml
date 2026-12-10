@@ -9,5 +9,12 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
-# App pages are gated in JS + /api/* (Identity roles).
-# Avoid CDN Role redirects here — missing admin role caused a login↔admin loop.
+[[redirects]]
+  from = "/pages/login.html"
+  to = "/pages/admin.html"
+  status = 302
+
+[[redirects]]
+  from = "/pages/portal.html"
+  to = "/pages/admin.html"
+  status = 302

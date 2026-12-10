@@ -24,11 +24,6 @@
 
   <script>
     (function () {
-      var hash = window.location.hash || '';
-      if (/(?:invite|recovery|confirmation|email_change)_token=|#access_token=/.test(hash)) {
-        window.location.replace('/pages/login.html' + hash);
-        return;
-      }
       var stored = localStorage.getItem('theme');
       if (stored === 'dark' || stored === 'light') {
         document.documentElement.setAttribute('data-theme', stored);

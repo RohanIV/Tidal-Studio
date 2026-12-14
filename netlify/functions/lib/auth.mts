@@ -89,17 +89,15 @@ export async function requireUser() {
   return { user, response: null as Response | null }
 }
 
-const OPEN_ADMIN_USER = {
-  id: 'open-admin',
-  email: 'admin@tidalstudio.local',
-  name: 'Admin',
-  roles: ['admin'],
-  role: 'admin',
-} as User
-
 export async function requireAdmin() {
-  // Auth pages are paused while the admin dashboard is the focus.
-  return { user: OPEN_ADMIN_USER, response: null as Response | null }
+  const result = await requireUser()
+  if (result.response || !result.user) return result
+
+  const user = await ensureAdminRole(result.user)
+  if (!isAdmin(user)) {
+    return { user, response: error('Forbidden', 403) }
+  }
+  return { user, response: null as Response | null }
 }
 
 export async function getLinkedClient(user: User): Promise<ClientRow | null> {
@@ -126,12 +124,24 @@ export async function getLinkedClient(user: User): Promise<ClientRow | null> {
 }
 
 export async function requireAdminOrClient() {
-  // Auth pages are paused while the admin dashboard is the focus.
-  return {
-    user: OPEN_ADMIN_USER,
-    response: null as Response | null,
-    client: null as ClientRow | null,
+  const result = await requireUser()
+  if (result.response || !result.user) return { ...result, client: null as ClientRow | null }
+
+  const user = await ensureAdminRole(result.user)
+  if (isAdmin(user)) {
+    return { user, response: null as Response | null, client: null as ClientRow | null }
   }
+
+  const client = await getLinkedClient(user)
+  if (!client) {
+    return {
+      user,
+      response: error('No client profile linked to this account', 403),
+      client: null,
+    }
+  }
+
+  return { user, response: null as Response | null, client }
 }
 
 export function publicUser(user: User) {

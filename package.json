@@ -5,12 +5,19 @@
   "type": "module",
   "packageManager": "pnpm@12.26.0",
   "scripts": {
-    "dev": "netlify dev"
+    "dev": "netlify dev",
+    "netlify": "netlify",
+    "db:status": "netlify database status",
+    "db:migrate": "netlify database migrations apply",
+    "db:connect": "netlify database connect"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12",
     "@netlify/database": "^2.0.4",
     "@netlify/functions": "^6.2.0",
     "@netlify/identity": "^2.0.1"
+  },
+  "devDependencies": {
+    "netlify-cli": "^27.29.0"
   }
 }

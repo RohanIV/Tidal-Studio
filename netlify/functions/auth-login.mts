@@ -1,6 +1,6 @@
 import type { Config, Context } from '@netlify/functions'
 import { login, verifyRequestOrigin } from '@netlify/identity'
-import { ensureAdminRole, isAdmin, publicUser } from './lib/auth.mts'
+import { ensureAdminRole, getLinkedClient, isAdmin, isClient, publicUser } from './lib/auth.mts'
 import { error, json, methodNotAllowed, readJson } from './lib/http.mts'
 
 export default async (req: Request, _context: Context) => {
@@ -21,9 +21,13 @@ export default async (req: Request, _context: Context) => {
   try {
     const user = await login(email, password)
     const synced = await ensureAdminRole(user)
+    const adminUser = isAdmin(synced)
+    const client = adminUser ? null : await getLinkedClient(synced)
     return json({
       user: publicUser(synced),
-      isAdmin: isAdmin(synced),
+      isAdmin: adminUser,
+      isClient: isClient(synced) || Boolean(client),
+      client,
     })
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Login failed'

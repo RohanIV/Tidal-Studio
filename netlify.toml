@@ -1,6 +1,12 @@
 [build]
+  command = "pnpm install --frozen-lockfile && node scripts/materialize-netlify-deps.mjs"
   publish = "public"
   functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  # Ship @netlify/* as real files in the function zip (pnpm junctions zip empty on Windows).
+  external_node_modules = ["@netlify/identity", "@netlify/database", "@netlify/blobs"]
 
 [[headers]]
   for = "/*"
@@ -8,13 +14,3 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-
-[[redirects]]
-  from = "/pages/login.html"
-  to = "/pages/admin.html"
-  status = 302
-
-[[redirects]]
-  from = "/pages/portal.html"
-  to = "/pages/admin.html"
-  status = 302

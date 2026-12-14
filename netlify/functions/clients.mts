@@ -2,6 +2,7 @@ import type { Config, Context } from '@netlify/functions'
 import { requireAdmin } from './lib/auth.mts'
 import { db } from './lib/db.mts'
 import { error, json, methodNotAllowed, readJson } from './lib/http.mts'
+import { logActivity } from './lib/activity.mts'
 
 export default async (req: Request, _context: Context) => {
   const { response } = await requireAdmin()
@@ -26,6 +27,7 @@ export default async (req: Request, _context: Context) => {
   if (req.method === 'POST') {
     const body = await readJson<{
       name?: string
+      company?: string
       email?: string
       phone?: string
       notes?: string
@@ -37,10 +39,22 @@ export default async (req: Request, _context: Context) => {
 
     try {
       const [client] = await db.sql`
-        INSERT INTO clients (name, email, phone, notes)
-        VALUES (${name}, ${email}, ${body.phone?.trim() || null}, ${body.notes?.trim() || ''})
+        INSERT INTO clients (name, company, email, phone, notes)
+        VALUES (
+          ${name},
+          ${body.company?.trim() || null},
+          ${email},
+          ${body.phone?.trim() || null},
+          ${body.notes?.trim() || ''}
+        )
         RETURNING *
       `
+      await logActivity(
+        'created',
+        'client',
+        Number(client.id),
+        `Client ${client.company || client.name} created${client.company && client.company !== client.name ? ` for ${client.name}` : ''}, ${client.email}`
+      )
       return json({ client }, 201)
     } catch {
       return error('Could not create client. Email may already exist.', 409)

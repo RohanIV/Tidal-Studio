@@ -1,0 +1,19 @@
+Phase 2 (finish first)
+- Fix chart in expenses page
+- Add Budget to expenses page
+- menu for mobile change to icon
+
+Phase 3 — client portal (after Phase 2)
+- Proposals: accept / decline (+ reason why rejected); optional “request changes” (text only, no client price edits)
+- Re-enable Identity + portal routes (login/portal currently redirect to admin)
+- 
+- 
+- msg when client is created @done
+- in admin add check box in client so i can delte them @done
+- site take a while when doing things like saving client info or creating projects @done
+
+- add a checkbox on the side of client to a can select and delete them as well @done
+- remove this line from the proposal in client 'You cannot edit pricing here. @done
+- when requesting a change from propsal remove/diable the accpt and decline button @done
+- when client send request for change propsal i dont see it in admin. updat the porpsal in admin and change the status to  changes requested and show the notes @done
+- more feed back

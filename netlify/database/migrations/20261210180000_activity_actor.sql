@@ -1,0 +1,2 @@
+ALTER TABLE activity_log
+  ADD COLUMN IF NOT EXISTS actor_name TEXT NOT NULL DEFAULT 'Admin';

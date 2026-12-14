@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client portal — Tidal Studio</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/app.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem('theme');
+      document.documentElement.setAttribute('data-theme', stored === 'light' ? 'light' : 'dark');
+    })();
+  </script>
+</head>
+<body class="app">
+  <div class="dash">
+    <aside class="dash-side" id="sidebar">
+      <a class="dash-brand" href="#home">
+        <span class="dash-brand__mark" aria-hidden="true"></span>
+        Tidal Studio
+      </a>
+      <p class="dash-nav__group">Your workspace</p>
+      <nav class="dash-nav" aria-label="Client portal">
+        <a href="#home" data-nav="home">Home</a>
+        <a href="#projects" data-nav="projects">Projects</a>
+        <a href="#files" data-nav="files">Files</a>
+        <a href="#invoices" data-nav="invoices">Invoices<span class="nav-badge hidden" data-nav-badge="invoices" aria-hidden="true"></span></a>
+        <a href="#payments" data-nav="payments">Payments</a>
+        <a href="#proposals" data-nav="proposals">Proposals<span class="nav-badge hidden" data-nav-badge="proposals" aria-hidden="true"></span></a>
+        <a href="#messages" data-nav="messages">Messages<span class="nav-badge hidden" data-nav-badge="messages" aria-hidden="true"></span></a>
+      </nav>
+    </aside>
+
+    <div class="dash-body">
+      <header class="dash-top">
+        <button type="button" class="icon-btn dash-menu" id="menu-btn" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+        <span class="muted dash-user" id="user-label">…</span>
+        <div class="notif-wrap">
+          <button type="button" class="icon-btn notif-btn" id="notif-btn" aria-expanded="false" aria-controls="notif-panel" aria-label="Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="notif-badge hidden" id="notif-count" aria-hidden="true">0</span>
+          </button>
+          <div class="notif-panel hidden" id="notif-panel" role="region" aria-label="Notifications">
+            <p class="notif-panel__title">Notifications</p>
+            <ul class="notif-list" id="notif-list"></ul>
+            <p class="muted notif-empty hidden" id="notif-empty">You are up to date.</p>
+          </div>
+        </div>
+        <a class="app-btn app-btn--ghost hidden" href="/pages/admin.html" id="admin-link">Admin</a>
+        <button type="button" class="app-btn app-btn--ghost" id="logout-btn">Log out</button>
+        <a class="app-btn app-btn--ghost" href="/">Site</a>
+      </header>
+
+      <main class="dash-main">
+        <p id="app-message" class="app-toast hidden" role="status"></p>
+
+        <section class="view" data-view="home" id="view-home">
+          <div class="view-head portal-home-head">
+            <div>
+              <h1 class="app-title">Home</h1>
+              <p class="welcome" id="welcome-line">Welcome back</p>
+              <p class="home-next app-sub" id="home-next">Loading…</p>
+            </div>
+          </div>
+          <div class="stats" aria-label="Overview">
+            <article class="stat">
+              <span class="stat__label">Active projects</span>
+              <span class="stat__value" id="stat-projects">0</span>
+            </article>
+            <article class="stat">
+              <span class="stat__label">Open invoices</span>
+              <span class="stat__value" id="stat-invoices">0</span>
+            </article>
+            <article class="stat">
+              <span class="stat__label">Proposals waiting</span>
+              <span class="stat__value" id="stat-proposals">0</span>
+            </article>
+          </div>
+          <section class="panel">
+            <div class="panel__header">
+              <h2>Up next</h2>
+              <a class="text-link" href="#projects">All projects</a>
+            </div>
+            <div id="home-projects" class="progress-list"></div>
+          </section>
+        </section>
+
+        <section class="view hidden" data-view="projects" id="view-projects">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Projects</h1>
+              <p class="app-sub">Status and progress for your work with Tidal Studio.</p>
+            </div>
+          </div>
+          <div id="projects-list-wrap">
+            <div class="table-wrap">
+              <table class="app-table">
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Status</th>
+                    <th>Due</th>
+                    <th>Progress</th>
+                  </tr>
+                </thead>
+                <tbody id="projects-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <section class="panel hidden" id="project-detail">
+            <div class="panel__header">
+              <div>
+                <h2 id="project-detail-title">Project</h2>
+                <p class="muted" id="project-detail-meta"></p>
+              </div>
+              <button type="button" class="app-btn app-btn--ghost" id="project-back">Back</button>
+            </div>
+            <div class="progress-bar-wrap" aria-hidden="true">
+              <div class="progress-bar"><span id="project-progress-bar"></span></div>
+              <span id="project-progress-label" class="muted">0%</span>
+            </div>
+            <h3 class="subhead">Stages</h3>
+            <ul class="stage-list" id="project-stages"></ul>
+            <p class="muted hidden" id="project-website-wrap">Live site: <a id="project-website" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+            <h3 class="subhead">Design notes</h3>
+            <p class="muted" id="project-design-notes">—</p>
+            <h3 class="subhead">Tasks</h3>
+            <ul class="plain-list" id="project-tasks"></ul>
+            <h3 class="subhead">Your feedback</h3>
+            <form id="feedback-form" class="form-grid">
+              <label class="span-2">Share feedback for this project
+                <textarea name="feedback" rows="4" placeholder="Approvals, change requests, or questions"></textarea>
+              </label>
+              <div class="form-actions span-2">
+                <button type="submit" class="app-btn app-btn--primary">Send feedback</button>
+              </div>
+            </form>
+            <h3 class="subhead">Files on this project</h3>
+            <ul class="file-list" id="project-files"></ul>
+          </section>
+        </section>
+
+        <section class="view hidden" data-view="files" id="view-files">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Files</h1>
+              <p class="app-sub">Upload briefs, logos, copy, and reference files securely.</p>
+            </div>
+          </div>
+          <section class="panel">
+            <div class="panel__header"><h2>Upload</h2></div>
+            <form id="upload-form" class="form-grid">
+              <label>Project
+                <select name="project_id" id="upload-project" required></select>
+              </label>
+              <label>File
+                <input type="file" name="file" required accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.zip,.txt">
+              </label>
+              <p class="muted span-2">Max 10MB. PDF, images, Word, ZIP, or text.</p>
+              <div class="form-actions span-2">
+                <button type="submit" class="app-btn app-btn--primary">Upload</button>
+              </div>
+            </form>
+          </section>
+          <section class="panel">
+            <div class="panel__header"><h2>Your files</h2></div>
+            <ul class="file-list" id="files-list"></ul>
+          </section>
+        </section>
+
+        <section class="view hidden" data-view="invoices" id="view-invoices">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Invoices</h1>
+              <p class="app-sub">Sent and paid invoices for your account.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="app-table">
+              <thead>
+                <tr>
+                  <th>Number</th>
+                  <th>Project</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Due</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="invoices-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view hidden" data-view="payments" id="view-payments">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Payments</h1>
+              <p class="app-sub">Payments recorded for your projects.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="app-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th>Method</th>
+                  <th>Project</th>
+                  <th>Invoice</th>
+                </tr>
+              </thead>
+              <tbody id="payments-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view hidden" data-view="proposals" id="view-proposals">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Proposals</h1>
+              <p class="app-sub">Review and respond to proposals from Tidal Studio.</p>
+            </div>
+          </div>
+          <div id="proposals-list-wrap">
+            <div class="table-wrap">
+              <table class="app-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Project</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="proposals-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <section class="panel hidden" id="proposal-detail">
+            <div class="panel__header">
+              <h2 id="proposal-detail-title">Proposal</h2>
+              <button type="button" class="app-btn app-btn--ghost" id="proposal-back">Back</button>
+            </div>
+            <p class="muted" id="proposal-meta"></p>
+            <h3 class="subhead">Scope</h3>
+            <p id="proposal-scope" class="pre-wrap"></p>
+            <p class="muted" id="proposal-amount"></p>
+            <div class="form-grid hidden" id="proposal-actions">
+              <p class="span-2 muted" id="proposal-actions-hint">You can accept, decline, or request changes.</p>
+              <div class="form-actions span-2" id="proposal-primary-actions">
+                <button type="button" class="app-btn app-btn--primary" id="proposal-accept">Accept</button>
+                <button type="button" class="app-btn" id="proposal-decline-btn">Decline</button>
+                <button type="button" class="app-btn" id="proposal-changes-btn">Request changes</button>
+              </div>
+              <div class="span-2 hidden" id="decline-wrap">
+                <label>Why are you declining?
+                  <textarea id="decline-reason" rows="3"></textarea>
+                </label>
+                <button type="button" class="app-btn" id="proposal-decline-submit">Submit decline</button>
+              </div>
+              <div class="span-2 hidden" id="changes-wrap">
+                <label>What would you like changed?
+                  <textarea id="changes-message" rows="3"></textarea>
+                </label>
+                <button type="button" class="app-btn" id="proposal-changes-submit">Send request</button>
+              </div>
+            </div>
+            <p class="muted hidden" id="proposal-response-note"></p>
+          </section>
+        </section>
+
+        <section class="view hidden" data-view="messages" id="view-messages">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Messages</h1>
+              <p class="app-sub">Chat with Tidal Studio about your projects.</p>
+            </div>
+          </div>
+          <section class="panel message-panel">
+            <p class="muted hidden" id="messages-empty">No messages yet. Send a note below.</p>
+            <div class="message-thread" id="message-thread" aria-live="polite"></div>
+            <form id="message-form" class="form-grid message-compose">
+              <label>Related project <span class="hint">(optional)</span>
+                <select name="project_id" id="message-project">
+                  <option value="">General</option>
+                </select>
+              </label>
+              <label class="span-2">Your message
+                <textarea name="message" rows="3" required placeholder="Questions, updates, or approvals"></textarea>
+              </label>
+              <div class="form-actions span-2">
+                <button type="submit" class="app-btn app-btn--primary">Send message</button>
+              </div>
+            </form>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="../assets/js/portal.js"></script>
+</body>
+</html>

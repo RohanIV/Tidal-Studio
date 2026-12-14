@@ -1,0 +1,286 @@
+﻿<!DOCTYPE html>
+<html lang="en-GB" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Tidal Studio</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/app.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem('theme');
+      document.documentElement.setAttribute('data-theme', stored === 'light' ? 'light' : 'dark');
+      try {
+        var url = new URL(window.location.href);
+        if (url.searchParams.has('password') || url.searchParams.has('email')) {
+          url.searchParams.delete('password');
+          url.searchParams.delete('email');
+          window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="app">
+  <main class="app-main">
+    <div class="login-card">
+      <div class="login-loading hidden" id="login-loading" aria-live="polite" aria-busy="false">
+        <span class="login-spinner" aria-hidden="true"></span>
+        <span class="muted">Checking your link…</span>
+      </div>
+      <h1 id="login-title">Sign in</h1>
+      <p class="app-sub" id="login-sub">Access your Tidal Studio dashboard or client portal.</p>
+
+      <form id="login-form" class="form-grid" autocomplete="on">
+        <label id="email-field">
+          Email
+          <input type="email" name="email" id="email" required autocomplete="username">
+        </label>
+        <label id="password-field">
+          <span id="password-label">Password</span>
+          <span class="password-input-wrap">
+            <input type="password" name="password" id="password" required autocomplete="current-password" minlength="8">
+            <button type="button" class="password-toggle" id="password-toggle" aria-pressed="false">Show</button>
+          </span>
+          <p class="field-help field-help--rules hidden" id="password-rules">
+            At least 8 characters, including one capital letter and one number.
+          </p>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="app-btn app-btn--primary" id="submit-btn" aria-busy="false">Sign in</button>
+        </div>
+        <p class="error-text hidden" id="error"></p>
+        <p class="success-text hidden" id="success"></p>
+      </form>
+      <p class="field-help hidden" id="local-dev-hint"></p>
+    </div>
+  </main>
+
+  <script type="module">
+    import {
+      isLocalDevHost,
+      acceptInviteWithPassword,
+      api,
+      hasIdentityCallbackHash,
+      loginWithPassword,
+      processIdentityCallback,
+      setPasswordAndLogin,
+    } from '../assets/js/auth.js'
+
+    const PASSWORD_RULE = /^(?=.*[A-Z])(?=.*\d).{8,}$/
+
+    const form = document.getElementById('login-form')
+    const errorEl = document.getElementById('error')
+    const successEl = document.getElementById('success')
+    const titleEl = document.getElementById('login-title')
+    const subEl = document.getElementById('login-sub')
+    const submitBtn = document.getElementById('submit-btn')
+    const emailField = document.getElementById('email-field')
+    const passwordField = document.getElementById('password-field')
+    const emailInput = document.getElementById('email')
+    const passwordInput = document.getElementById('password')
+    const passwordLabel = document.getElementById('password-label')
+    const passwordRules = document.getElementById('password-rules')
+    const passwordToggle = document.getElementById('password-toggle')
+    const loginLoading = document.getElementById('login-loading')
+
+    let mode = 'login'
+    let inviteToken = null
+
+    function setLinkLoading(loading) {
+      loginLoading.classList.toggle('hidden', !loading)
+      loginLoading.setAttribute('aria-busy', loading ? 'true' : 'false')
+      submitBtn.disabled = loading
+    }
+
+    function setBusy(busy, label) {
+      submitBtn.disabled = busy
+      submitBtn.setAttribute('aria-busy', busy ? 'true' : 'false')
+      if (label) submitBtn.textContent = label
+    }
+
+    function setIdle(label = 'Sign in') {
+      setBusy(false, label)
+    }
+
+    function showError(message) {
+      errorEl.textContent = message
+      errorEl.classList.remove('hidden')
+      successEl.classList.add('hidden')
+    }
+
+    function showSuccess(message) {
+      successEl.textContent = message
+      successEl.classList.remove('hidden')
+      errorEl.classList.add('hidden')
+    }
+
+    function validateNewPassword(password) {
+      if (!PASSWORD_RULE.test(password)) {
+        return 'Use at least 8 characters with one capital letter and one number.'
+      }
+      return null
+    }
+
+    function setCreateAccountMode(kind, email) {
+      mode = kind === 'invite' ? 'invite' : 'recovery'
+      titleEl.textContent = 'Create your account'
+      subEl.textContent =
+        'Choose a password to finish setting up your Tidal Studio client portal.'
+      passwordLabel.textContent = 'Password'
+      passwordInput.autocomplete = 'new-password'
+      passwordInput.value = ''
+      passwordRules.classList.remove('hidden')
+      setIdle(kind === 'invite' ? 'Create account' : 'Create account')
+      if (email) {
+        emailInput.value = email
+        emailInput.readOnly = true
+      }
+      emailInput.required = false
+      emailField.classList.add('hidden')
+      passwordInput.focus()
+    }
+
+    function setLoginMode() {
+      mode = 'login'
+      titleEl.textContent = 'Sign in'
+      subEl.textContent = 'Access your Tidal Studio dashboard or client portal.'
+      passwordLabel.textContent = 'Password'
+      passwordInput.autocomplete = 'current-password'
+      passwordRules.classList.add('hidden')
+      emailField.classList.remove('hidden')
+      emailInput.readOnly = false
+      emailInput.required = true
+      setIdle('Sign in')
+    }
+
+    passwordToggle.addEventListener('click', () => {
+      const show = passwordInput.type === 'password'
+      passwordInput.type = show ? 'text' : 'password'
+      passwordToggle.textContent = show ? 'Hide' : 'Show'
+      passwordToggle.setAttribute('aria-pressed', show ? 'true' : 'false')
+      passwordToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password')
+    })
+    passwordToggle.setAttribute('aria-label', 'Show password')
+
+    async function routeAfterAuth(preferred) {
+      try {
+        const me = preferred?.isAdmin != null ? preferred : await api('/api/me')
+        if (me.isAdmin) {
+          window.location.href = '/pages/admin.html'
+          return
+        }
+        if (!me.isClient && !me.client) {
+          showError('No client portal is linked to this email. Ask Tidal Studio to invite you from your client profile.')
+          setLoginMode()
+          setIdle('Sign in')
+          return
+        }
+        window.location.href = '/pages/portal.html'
+      } catch (err) {
+        const message =
+          err.status === 401
+            ? 'Signed in, but the session was not recognized. Try signing in with your email and password.'
+            : err.message || 'Signed in, but the session could not be verified. Try again.'
+        showError(message)
+        if (err.status === 401) setLoginMode()
+        setIdle(mode === 'login' ? 'Sign in' : 'Create account')
+      }
+    }
+
+    setLoginMode()
+
+    if (isLocalDevHost()) {
+      const hint = document.getElementById('local-dev-hint')
+      hint.classList.remove('hidden')
+      hint.innerHTML =
+        'Sign-in needs the <a href="https://tidalstudio.netlify.app/pages/login.html">live site</a>. On localhost, preview the portal UI with <a href="/pages/portal.html?preview=1">portal?preview=1</a> or <a href="/pages/admin.html?preview=1">admin?preview=1</a>.'
+    }
+
+    if (hasIdentityCallbackHash()) {
+      setLinkLoading(true)
+      try {
+        const callback = await processIdentityCallback()
+        if (callback?.type === 'invite' && callback.token) {
+          inviteToken = callback.token
+          setCreateAccountMode('invite')
+        } else if (callback?.type === 'recovery') {
+          setCreateAccountMode('recovery', callback.user?.email)
+        } else {
+          showError('This link could not be verified. Request a new invite or reset email.')
+        }
+      } catch (err) {
+        showError(err.message || 'This link could not be verified. Request a new invite or reset email.')
+      } finally {
+        setLinkLoading(false)
+      }
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      errorEl.classList.add('hidden')
+
+      const email = emailInput.value.trim()
+      const password = passwordInput.value
+
+      if (mode === 'invite' || mode === 'recovery') {
+        const ruleError = validateNewPassword(password)
+        if (ruleError) {
+          showError(ruleError)
+          return
+        }
+      }
+
+      const busyLabel =
+        mode === 'invite' || mode === 'recovery' ? 'Creating account…' : mode === 'goto-portal' ? 'Opening…' : 'Signing in…'
+      setBusy(true, busyLabel)
+
+      try {
+        if (mode === 'goto-portal') {
+          window.location.href = '/pages/portal.html'
+          return
+        }
+        if (mode === 'invite') {
+          const result = await acceptInviteWithPassword(inviteToken, password)
+          showSuccess('Account created. Redirecting…')
+          await routeAfterAuth(result)
+          return
+        }
+        if (mode === 'recovery') {
+          const result = await setPasswordAndLogin(password, emailInput.value.trim())
+          showSuccess('Account ready. Redirecting…')
+          await routeAfterAuth(result)
+          return
+        }
+
+        const result = await loginWithPassword(email, password)
+        if (!result.isAdmin && !result.isClient && !result.client) {
+          showError('No client account linked to this email — contact Tidal Studio.')
+          setIdle('Sign in')
+          return
+        }
+        showSuccess('Signed in. Redirecting…')
+        await routeAfterAuth(result)
+      } catch (err) {
+        const missingDb =
+          err.data?.errorType === 'MissingDatabaseConnectionError' ||
+          /MissingDatabaseConnectionError|not been configured to use Netlify Database/i.test(
+            err.data?.errorMessage || err.message || '',
+          )
+        const message = missingDb
+          ? 'This deploy URL does not have Netlify Database (common on manual draft deploys). Sign in at https://tidalstudio.netlify.app instead, or use a pull-request deploy preview.'
+          : err.status === 502
+            ? 'The server is temporarily unavailable. Try again in a moment.'
+            : err.message || 'Could not complete sign in'
+        showError(message)
+        setIdle(mode === 'login' ? 'Sign in' : 'Create account')
+      }
+    })
+  </script>
+</body>
+</html>

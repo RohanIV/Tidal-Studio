@@ -1,2 +1,7 @@
-minimumReleaseAgeExclude:
-  - '@netlify/functions@6.2.0'
+packages:
+  - .
+
+allowBuilds:
+  esbuild: true
+  netlify-cli: true
+  unix-dgram: false

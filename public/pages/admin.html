@@ -18,165 +18,1508 @@
   </script>
 </head>
 <body class="app">
-  <div class="app-shell">
-    <header class="app-header">
-      <a class="app-brand" href="/pages/admin.html">Tidal Studio Admin</a>
-      <div class="app-nav">
-        <span class="muted" id="user-label">Admin</span>
+  <div class="dash">
+    <aside class="dash-side" id="sidebar">
+      <a class="dash-brand" href="#dashboard">
+        <span class="dash-brand__mark" aria-hidden="true"></span>
+        Tidal Studio
+      </a>
+      <nav class="dash-nav" aria-label="Admin">
+        <a href="#dashboard" data-nav="dashboard">Dashboard</a>
+        <a href="#analytics" data-nav="analytics">Analytics</a>
+
+        <p class="dash-nav__group">Project management</p>
+        <a href="#projects" data-nav="projects">Projects</a>
+        <a href="#tasks" data-nav="tasks">Tasks</a>
+        <a href="#calendar" data-nav="calendar">Calendar</a>
+        <a href="#time" data-nav="time">Time Tracking</a>
+
+        <p class="dash-nav__group">Client management</p>
+        <a href="#clients" data-nav="clients">Clients</a>
+        <a href="#enquiries" data-nav="enquiries">Enquiries</a>
+        <a href="#messages" data-nav="messages">Messages</a>
+        <a href="#proposals" data-nav="proposals">Proposals &amp; Contracts</a>
+
+        <p class="dash-nav__group">Website management</p>
+        <a href="#websites" data-nav="websites">Websites</a>
+        <a href="#domains" data-nav="domains">Domains &amp; Hosting</a>
+        <a href="#maintenance" data-nav="maintenance">Maintenance</a>
+
+        <p class="dash-nav__group">Finance</p>
+        <a href="#invoices" data-nav="invoices">Invoices</a>
+        <a href="#payments" data-nav="payments">Payments</a>
+        <a href="#revenue" data-nav="revenue">Expenses &amp; Revenue</a>
+
+        <p class="dash-nav__group">System</p>
+        <a href="#activity" data-nav="activity">Activity</a>
+        <a href="#documents" data-nav="documents">Documents</a>
+        <a href="#notifications" data-nav="notifications">Notifications</a>
+        <a href="#settings" data-nav="settings">Settings</a>
+      </nav>
+    </aside>
+
+    <div class="dash-body">
+      <header class="dash-top">
+        <button type="button" class="icon-btn dash-menu" id="menu-btn" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+        <label class="dash-search">
+          <span class="visually-hidden">Search</span>
+          <input id="global-search" type="search" placeholder="Search anything" autocomplete="off">
+        </label>
+        <div class="dash-search-results hidden" id="search-results" role="listbox"></div>
+        <button type="button" class="icon-btn" id="notify-btn" aria-label="Upcoming deadlines" aria-expanded="false">
+          <span aria-hidden="true">!</span>
+          <span class="icon-btn__count hidden" id="notify-count">0</span>
+        </button>
+        <div class="notify-pop hidden" id="notify-pop"></div>
+        <span class="dash-avatar" title="Rohan">R</span>
         <a class="app-btn app-btn--ghost" href="/">Site</a>
-      </div>
-    </header>
+      </header>
 
-    <main class="app-main">
-      <h1 class="app-title">Dashboard</h1>
-      <p class="app-sub">Clients, active projects, notes, and uploaded files.</p>
+      <main class="dash-main">
+        <p id="app-message" class="app-toast hidden" role="status"></p>
 
-      <section class="stats" aria-label="Overview">
-        <div class="stat">
-          <span class="stat__label">Clients</span>
-          <span class="stat__value" id="stat-clients">0</span>
-        </div>
-        <div class="stat">
-          <span class="stat__label">Active projects</span>
-          <span class="stat__value" id="stat-active">0</span>
-        </div>
-        <div class="stat">
-          <span class="stat__label">In review</span>
-          <span class="stat__value" id="stat-review">0</span>
-        </div>
-        <div class="stat">
-          <span class="stat__label">Files</span>
-          <span class="stat__value" id="stat-files">0</span>
-        </div>
-      </section>
-
-      <div class="grid-2">
-        <section class="panel">
-          <div class="panel__header">
-            <h2>Clients</h2>
-          </div>
-          <div class="table-wrap">
-            <table class="app-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Active</th>
-                  <th>Portal</th>
-                </tr>
-              </thead>
-              <tbody id="clients-body"></tbody>
-            </table>
-          </div>
-
-          <h2 style="margin: 1.25rem 0 0.75rem; font-size: 1rem;">Add client</h2>
-          <form id="client-form" class="form-grid">
-            <label>Name <input name="name" required></label>
-            <label>Email <input type="email" name="email" required></label>
-            <label>Phone <input name="phone"></label>
-            <label>Notes <textarea name="notes"></textarea></label>
-            <div class="form-actions">
-              <button type="submit" class="app-btn app-btn--primary">Create client</button>
+        <section class="view" data-view="dashboard" id="view-dashboard">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Dashboard</h1>
+              <p class="welcome">Welcome back, Rohan</p>
+              <p class="app-sub">Here's what's happening with your business.</p>
+              <p class="deadline-note" id="deadline-note">No upcoming deadlines this week.</p>
             </div>
-          </form>
+            <button type="button" class="app-btn app-btn--primary" id="new-project-btn">+ New project</button>
+          </div>
+
+          <div class="stats" aria-label="Overview">
+            <article class="stat" id="widget-active-projects">
+              <span class="stat__label">Active projects</span>
+              <span class="stat__value" id="stat-active">0</span>
+            </article>
+            <article class="stat" id="widget-total-clients">
+              <span class="stat__label">Total clients</span>
+              <span class="stat__value" id="stat-clients">0</span>
+            </article>
+            <article class="stat" id="widget-pending-tasks">
+              <span class="stat__label">Pending tasks</span>
+              <span class="stat__value" id="stat-tasks">0</span>
+            </article>
+            <article class="stat" id="widget-invoices">
+              <span class="stat__label">Outstanding invoices</span>
+              <span class="stat__value" id="stat-invoices">—</span>
+            </article>
+          </div>
+
+          <section class="panel" id="widget-project-progress">
+            <div class="panel__header">
+              <h2>Active projects</h2>
+              <a class="text-link" href="#projects">View all</a>
+            </div>
+            <div id="dash-projects" class="progress-list"></div>
+          </section>
+
+          <div class="grid-2">
+            <section class="panel" id="widget-upcoming-tasks">
+              <div class="panel__header">
+                <h2>Upcoming tasks</h2>
+                <a class="text-link" href="#tasks">View all</a>
+              </div>
+              <ul class="plain-list" id="dash-tasks"></ul>
+            </section>
+            <section class="panel" id="widget-recent-clients">
+              <div class="panel__header">
+                <h2>Recent clients</h2>
+                <a class="text-link" href="#clients">View all</a>
+              </div>
+              <ul class="plain-list" id="dash-clients"></ul>
+            </section>
+          </div>
         </section>
 
-        <section class="panel">
-          <div class="panel__header">
-            <h2>Projects</h2>
-          </div>
-          <div class="table-wrap">
-            <table class="app-table">
-              <thead>
-                <tr>
-                  <th>Project</th>
-                  <th>Client</th>
-                  <th>Status</th>
-                  <th>Tier</th>
-                </tr>
-              </thead>
-              <tbody id="projects-body"></tbody>
-            </table>
-          </div>
-
-          <h2 style="margin: 1.25rem 0 0.75rem; font-size: 1rem;">Add project</h2>
-          <form id="project-form" class="form-grid">
-            <label>Client
-              <select name="client_id" id="project-client-id" required></select>
-            </label>
-            <label>Title <input name="title" required></label>
-            <label>Status
-              <select name="status">
-                <option value="enquiry">Enquiry</option>
-                <option value="quoted">Quoted</option>
-                <option value="deposit_paid">Deposit paid</option>
-                <option value="in_progress">In progress</option>
-                <option value="review">Review</option>
-                <option value="revisions">Revisions</option>
-                <option value="final_payment">Final payment</option>
-                <option value="delivered">Delivered</option>
-                <option value="archived">Archived</option>
-              </select>
-            </label>
-            <label>Tier <input name="tier" placeholder="Starter / Standard / Custom"></label>
-            <label>Quoted price <input name="quoted_price" placeholder="£400"></label>
-            <label>Notes <textarea name="notes"></textarea></label>
-            <div class="form-actions">
-              <button type="submit" class="app-btn app-btn--primary">Create project</button>
+        <section class="view hidden" data-view="clients" id="view-clients">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Clients</h1>
+              <p class="app-sub">Names, companies, and contact details.</p>
             </div>
-          </form>
+          </div>
+          <div class="grid-2">
+            <section class="panel">
+              <div class="panel__header"><h2>All clients</h2></div>
+              <label class="client-search">
+                <span class="visually-hidden">Search clients</span>
+                <input id="client-search" type="search" placeholder="Search clients" autocomplete="off">
+              </label>
+              <div class="list-toolbar">
+                <label>Show
+                  <select id="client-page-size">
+                    <option value="10" selected>10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="all">All</option>
+                  </select>
+                </label>
+              </div>
+              <div class="client-bulk-actions hidden" id="client-bulk-actions">
+                <span class="muted"><span id="client-bulk-count">0</span> selected</span>
+                <button type="button" class="app-btn app-btn--danger" id="client-bulk-delete">Delete selected</button>
+              </div>
+              <div class="table-wrap">
+                <table class="app-table">
+                  <thead>
+                    <tr>
+                      <th class="client-select-col">
+                        <input type="checkbox" id="client-select-all" aria-label="Select all clients on this page">
+                      </th>
+                      <th>Name</th>
+                      <th>Company</th>
+                      <th>Email</th>
+                      <th>Active</th>
+                      <th>Pending</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clients-body"></tbody>
+                </table>
+              </div>
+              <div class="list-pager">
+                <button type="button" class="app-btn" id="client-prev">Previous</button>
+                <span id="client-page-label">Page 1</span>
+                <button type="button" class="app-btn" id="client-next">Next</button>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel__header"><h2>Add client</h2></div>
+              <form id="client-form" class="form-grid">
+                <label>Name <input name="name" required></label>
+                <label>Company <input name="company"></label>
+                <label>Email <input type="email" name="email" required></label>
+                <label>Phone <input name="phone"></label>
+                <label>Notes <textarea name="notes"></textarea></label>
+                <div class="form-actions">
+                  <button type="submit" class="app-btn app-btn--primary">Create client</button>
+                </div>
+              </form>
+            </section>
+          </div>
+          <section class="panel hidden" id="client-profile">
+            <div class="panel__header">
+              <h2 id="client-profile-title">Client profile</h2>
+              <button type="button" class="app-btn app-btn--ghost" id="client-profile-close">Close</button>
+            </div>
+            <form id="client-profile-form" class="form-grid form-grid--2">
+              <label>Name <input name="name" required></label>
+              <label>Company <input name="company"></label>
+              <label>Email <input type="email" name="email" required></label>
+              <label>Phone <input name="phone"></label>
+              <label class="span-2">Notes <textarea name="notes"></textarea></label>
+              <div class="form-actions span-2">
+                <button type="submit" class="app-btn app-btn--primary">Save client</button>
+                <button type="button" class="app-btn" id="client-portal-invite">Invite to portal</button>
+              </div>
+            </form>
+            <p class="field-help hidden" id="client-invite-status" role="status"></p>
+            <h3 class="subhead">Messages</h3>
+            <div class="message-thread message-thread--admin" id="client-message-thread"></div>
+            <form id="client-message-form" class="form-grid message-compose">
+              <label>Project <span class="hint">(optional)</span>
+                <select name="project_id" id="client-message-project">
+                  <option value="">General</option>
+                </select>
+              </label>
+              <label class="span-2">Reply to client
+                <textarea name="message" rows="3" required></textarea>
+              </label>
+              <div class="form-actions span-2">
+                <button type="submit" class="app-btn app-btn--primary">Send reply</button>
+              </div>
+            </form>
+            <h3 class="subhead">Delete client</h3>
+            <label class="confirm-check">
+              <input type="checkbox" id="client-delete-confirm">
+              I understand this permanently deletes this client and all linked projects.
+            </label>
+            <button type="button" class="app-btn app-btn--danger" id="client-delete-btn" disabled>Delete client</button>
+            <h3 class="subhead">Linked projects</h3>
+            <ul class="plain-list" id="client-projects"></ul>
+            <h3 class="subhead">Files</h3>
+            <ul class="file-list" id="client-files"></ul>
+            <h3 class="subhead">Pending payment</h3>
+            <p class="muted" id="client-pending"></p>
+            <div class="subhead-row">
+              <h3 class="subhead">Invoices</h3>
+              <button type="button" class="text-link hidden" id="client-invoices-all">View all</button>
+            </div>
+            <p class="field-help hidden" id="client-invoices-note"></p>
+            <ul class="plain-list" id="client-invoices"></ul>
+            <div class="subhead-row">
+              <h3 class="subhead">Payments</h3>
+              <button type="button" class="text-link hidden" id="client-payments-all">View all</button>
+            </div>
+            <p class="field-help hidden" id="client-payments-note"></p>
+            <ul class="plain-list" id="client-payments"></ul>
+          </section>
         </section>
-      </div>
 
-      <section class="panel" id="detail-panel">
-        <div class="panel__header">
-          <h2 id="detail-title">Details</h2>
-          <button type="button" class="app-btn hidden" id="invite-btn">Invite to portal</button>
-        </div>
-        <p class="empty" id="detail-empty">Select a client or project to edit notes and status.</p>
-
-        <form id="client-notes-form" class="form-grid hidden">
-          <label>Client notes <textarea name="notes"></textarea></label>
-          <div class="form-actions">
-            <button type="submit" class="app-btn app-btn--primary">Save notes</button>
+        <section class="view hidden" data-view="projects" id="view-projects">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Projects</h1>
+              <p class="app-sub">Active work, stages, and due dates.</p>
+            </div>
           </div>
-        </form>
-
-        <form id="detail-form" class="form-grid hidden">
-          <label>Title <input name="title" required></label>
-          <label>Status
-            <select name="status">
-              <option value="enquiry">Enquiry</option>
-              <option value="quoted">Quoted</option>
-              <option value="deposit_paid">Deposit paid</option>
-              <option value="in_progress">In progress</option>
-              <option value="review">Review</option>
-              <option value="revisions">Revisions</option>
-              <option value="final_payment">Final payment</option>
-              <option value="delivered">Delivered</option>
-              <option value="archived">Archived</option>
-            </select>
-          </label>
-          <label>Tier <input name="tier"></label>
-          <label>Quoted price <input name="quoted_price"></label>
-          <label>Internal notes <textarea name="notes"></textarea></label>
-          <div class="form-actions">
-            <button type="submit" class="app-btn app-btn--primary">Save project</button>
+          <div class="grid-2" id="projects-list-wrap">
+            <section class="panel">
+              <div class="panel__header">
+                <h2>All projects</h2>
+                <div class="filter-wrap">
+                  <button type="button" class="icon-btn filter-btn" id="project-filter-btn" aria-label="Filter projects" aria-expanded="false" aria-controls="project-filters">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 5h16l-6.2 7.4V19l-3.6 1.8v-8.4L4 5z"></path>
+                    </svg>
+                  </button>
+                  <div class="filter-bar filter-pop hidden" id="project-filters">
+                    <label>Status
+                      <select id="project-filter-status">
+                        <option value="">All statuses</option>
+                      </select>
+                    </label>
+                    <label>Date
+                      <select id="project-filter-date">
+                        <option value="all">All dates</option>
+                        <option value="upcoming">Upcoming</option>
+                        <option value="overdue">Overdue</option>
+                        <option value="none">No due date</option>
+                      </select>
+                    </label>
+                    <label>Sort
+                      <select id="project-filter-sort">
+                        <option value="earliest">Earliest date</option>
+                        <option value="latest">Latest date</option>
+                      </select>
+                    </label>
+                    <button type="button" class="app-btn app-btn--primary" data-filter-ok="projects">OK</button>
+                  </div>
+                </div>
+              </div>
+              <label class="client-search">
+                <span class="visually-hidden">Search projects</span>
+                <input id="project-search" type="search" placeholder="Search projects" autocomplete="off">
+              </label>
+              <div class="table-wrap">
+                <table class="app-table">
+                  <thead>
+                    <tr>
+                      <th>Project</th>
+                      <th>Client</th>
+                      <th>Status</th>
+                      <th>Due</th>
+                    </tr>
+                  </thead>
+                  <tbody id="projects-body"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel" id="project-create-panel">
+              <div class="panel__header"><h2>Add project</h2></div>
+              <form id="project-form" class="form-grid">
+                <label>Client
+                  <select name="client_id" id="project-client-id" required></select>
+                </label>
+                <label>Title <input name="title" required></label>
+                <label>Type <input name="project_type" placeholder="Website development"></label>
+                <label>Status
+                  <select name="status" id="project-status-create"></select>
+                </label>
+                <label>Due date <input type="date" name="due_date"></label>
+                <label>Tier <input name="tier" placeholder="Starter / Standard / Custom"></label>
+                <label>Quoted price
+                  <span class="price-field"><span aria-hidden="true">£</span><input name="quoted_price" inputmode="decimal" placeholder="400"></span>
+                </label>
+                <label>Notes <textarea name="notes"></textarea></label>
+                <div class="form-actions">
+                  <button type="submit" class="app-btn app-btn--primary">Create project</button>
+                </div>
+              </form>
+            </section>
           </div>
-          <h3 style="margin: 1rem 0 0.5rem; font-size: 0.95rem;">Project files</h3>
-          <ul class="file-list" id="detail-files"></ul>
-        </form>
 
-        <p class="hidden" id="detail-message"></p>
-      </section>
+          <section class="panel hidden" id="project-detail">
+            <div class="panel__header">
+              <button type="button" class="app-btn app-btn--ghost" id="project-back">Back to projects</button>
+            </div>
+            <div class="project-hero">
+              <div class="project-preview" id="project-preview" aria-hidden="true"></div>
+              <div>
+                <h2 id="project-detail-title">Project</h2>
+                <p class="muted" id="project-detail-meta"></p>
+                <p><span class="badge" id="project-detail-status"></span></p>
+              </div>
+            </div>
+            <div class="progress-row">
+              <span>Project progress</span>
+              <strong id="project-progress-label">0%</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <span id="project-progress-bar"></span>
+            </div>
 
-      <section class="panel">
-        <div class="panel__header">
-          <h2>Recent uploads</h2>
-        </div>
-        <ul class="file-list" id="files-list"></ul>
-      </section>
-    </main>
+            <h3 class="subhead">Development stages</h3>
+            <ul class="stage-list" id="project-stages"></ul>
+            <form id="stage-add-form" class="stage-add">
+              <input name="label" maxlength="80" placeholder="New stage name" required>
+              <button type="submit" class="app-btn app-btn--primary">Add stage</button>
+            </form>
+
+            <form id="detail-form" class="form-grid form-grid--2">
+              <label>Title <input name="title" required></label>
+              <label>Client
+                <select name="client_id" id="detail-client-id"></select>
+              </label>
+              <label>Type <input name="project_type"></label>
+              <label>Status <select name="status" id="detail-status"></select></label>
+              <label>Due date <input type="date" name="due_date"></label>
+              <label>Progress
+                <input type="number" name="progress" min="0" max="100" readonly>
+                <span class="field-help">Updates automatically from completed stages.</span>
+              </label>
+              <label>Tier <input name="tier"></label>
+              <label>Quoted price
+                <span class="price-field"><span aria-hidden="true">£</span><input name="quoted_price" inputmode="decimal" placeholder="400"></span>
+              </label>
+              <label>Website URL <input name="website_url" placeholder="https://"></label>
+              <label>Repository <input name="repo_url" placeholder="https://"></label>
+              <label class="span-2">Design notes
+                <textarea name="design_notes" placeholder="Links, filenames, or notes about design assets"></textarea>
+                <span class="field-help">Notes about design work and files the client sent, such as logos, mockups, or brand assets. Upload the actual files in Design files below.</span>
+              </label>
+              <label class="span-2">Payment information
+                <textarea name="payment_info" placeholder="Deposit, balance, invoice references"></textarea>
+                <span class="field-help">Your own record of payment for this project: quoted amount, deposit, balance, and invoice references. It is not filled in by the client.</span>
+              </label>
+              <label class="span-2">Notes <textarea name="notes"></textarea></label>
+              <label class="span-2">Client feedback
+                <textarea name="feedback" placeholder="What the client asked to change or approved"></textarea>
+                <span class="field-help">Feedback you received from the client about this project. Internal reminders belong in Notes.</span>
+              </label>
+              <div class="form-actions span-2">
+                <button type="submit" class="app-btn app-btn--primary">Save project</button>
+              </div>
+            </form>
+
+            <h3 class="subhead">Client details</h3>
+            <p id="project-client-details" class="muted"></p>
+
+            <h3 class="subhead">Task checklist</h3>
+            <ul class="plain-list task-list" id="project-tasks"></ul>
+            <form id="project-task-form" class="form-grid form-grid--2">
+              <label>Task <input name="title" required></label>
+              <label>Due date <input type="date" name="due_date"></label>
+              <div class="form-actions span-2">
+                <button type="submit" class="app-btn app-btn--primary">Add task</button>
+              </div>
+            </form>
+
+            <div class="subhead-row">
+              <h3 class="subhead">Files</h3>
+              <a class="app-btn app-btn--ghost" id="project-files-all" href="#documents">View all files</a>
+            </div>
+            <p class="field-help">The most recent file in each type is shown here. Open Documents to see and organise every file.</p>
+            <div id="project-file-summaries"></div>
+            <form id="project-upload-form" class="form-grid">
+              <label>File type
+                <select name="category" id="project-upload-type"></select>
+              </label>
+              <label>Upload file
+                <span class="upload-field">
+                  <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.zip,.txt" required>
+                  <span class="upload-status hidden" data-upload-status><span class="spinner" aria-hidden="true"></span> Uploading…</span>
+                </span>
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="app-btn app-btn--primary">Upload</button>
+              </div>
+            </form>
+          </section>
+        </section>
+
+        <section class="view hidden" data-view="tasks" id="view-tasks">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Tasks</h1>
+              <p class="app-sub">Pending work across projects.</p>
+            </div>
+          </div>
+          <div class="grid-2 tasks-layout">
+            <section class="panel">
+              <div class="panel__header">
+                <h2>All tasks</h2>
+                <div class="filter-wrap">
+                  <button type="button" class="icon-btn filter-btn" id="task-filter-btn" aria-label="Filter tasks" aria-expanded="false" aria-controls="task-filters">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 5h16l-6.2 7.4V19l-3.6 1.8v-8.4L4 5z"></path>
+                    </svg>
+                  </button>
+                  <div class="filter-bar filter-pop hidden" id="task-filters">
+                    <label>Project
+                      <select id="task-filter-project">
+                        <option value="">All projects</option>
+                      </select>
+                    </label>
+                    <label>Dates
+                      <select id="task-filter-sort">
+                        <option value="earliest">Earliest date</option>
+                        <option value="latest">Latest date</option>
+                      </select>
+                    </label>
+                    <label class="check-label">
+                      <input type="checkbox" id="task-filter-hide-done" checked>
+                      Hide completed
+                    </label>
+                    <button type="button" class="app-btn app-btn--primary" data-filter-ok="tasks">OK</button>
+                  </div>
+                </div>
+              </div>
+              <ul class="plain-list task-list" id="tasks-list"></ul>
+            </section>
+            <section class="panel">
+              <div class="panel__header"><h2>Add task</h2></div>
+              <form id="task-form" class="form-grid">
+                <label>Title <input name="title" required></label>
+                <label>Project
+                  <select name="project_id" id="task-project-id"></select>
+                </label>
+                <label>Due date <input type="date" name="due_date"></label>
+                <div class="form-actions">
+                  <button type="submit" class="app-btn app-btn--primary">Create task</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="view hidden" data-view="calendar" id="view-calendar">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Calendar</h1>
+              <p class="app-sub">Project, task, and invoice due dates.</p>
+            </div>
+            <div class="form-actions cal-nav">
+              <button type="button" class="app-btn" id="cal-prev">Previous</button>
+              <button type="button" class="app-btn" id="cal-today">Today</button>
+              <button type="button" class="app-btn" id="cal-next">Next</button>
+            </div>
+          </div>
+          <section class="panel cal-panel">
+            <div class="panel__header cal-head">
+              <div class="cal-title-wrap">
+                <h2 id="cal-title">Month</h2>
+                <div class="cal-pop hidden" id="cal-pop" role="dialog" aria-label="Choose month or year"></div>
+              </div>
+            </div>
+            <ul class="cal-legend" aria-label="Calendar colours">
+              <li><span class="cal-swatch cal-event--project"></span>Project</li>
+              <li><span class="cal-swatch cal-event--task"></span>Task</li>
+              <li><span class="cal-swatch cal-event--invoice-draft"></span>Draft</li>
+              <li><span class="cal-swatch cal-event--invoice-sent"></span>Sent</li>
+              <li><span class="cal-swatch cal-event--invoice-overdue"></span>Overdue</li>
+              <li><span class="cal-swatch cal-event--invoice-paid"></span>Paid</li>
+            </ul>
+            <div class="calendar" id="calendar-grid"></div>
+          </section>
+        </section>
+
+        <section class="view hidden" data-view="documents" id="view-documents">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Documents</h1>
+              <p class="app-sub">Upload, list, and download project files. Max 10MB.</p>
+            </div>
+          </div>
+          <section class="panel">
+            <div class="panel__header"><h2>Upload</h2></div>
+            <form id="document-form" class="form-grid form-grid--2">
+              <label>Project
+                <select name="project_id" id="document-project-id" required></select>
+              </label>
+              <label>Type
+                <select name="category" id="document-upload-type"></select>
+              </label>
+              <label>File
+                <span class="upload-field">
+                  <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.zip,.txt" required>
+                  <span class="upload-status hidden" data-upload-status><span class="spinner" aria-hidden="true"></span> Uploading…</span>
+                </span>
+              </label>
+              <div class="form-actions span-2">
+                <button type="submit" class="app-btn app-btn--primary">Upload document</button>
+              </div>
+            </form>
+          </section>
+          <section class="panel type-panel">
+            <div class="panel__header"><h2>File types</h2></div>
+            <p class="field-help">Rename, add, or remove file types. Remove every file in a type before deleting that type.</p>
+            <ul class="type-list" id="document-types-list"></ul>
+            <form id="document-type-form" class="stage-add">
+              <input name="label" maxlength="60" placeholder="New file type" required>
+              <button type="submit" class="app-btn app-btn--primary">Add type</button>
+            </form>
+          </section>
+          <section class="panel">
+            <div class="panel__header">
+              <h2>All documents</h2>
+              <div class="filter-wrap">
+                <button type="button" class="icon-btn filter-btn" id="document-filter-btn" aria-label="Filter documents" aria-expanded="false" aria-controls="document-filters">
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 5h16l-6.2 7.4V19l-3.6 1.8v-8.4L4 5z"></path>
+                  </svg>
+                </button>
+                <div class="filter-bar filter-pop hidden" id="document-filters">
+                  <label>Project
+                    <select id="document-filter-project">
+                      <option value="">All projects</option>
+                    </select>
+                  </label>
+                  <label>Type
+                    <select id="document-filter-type">
+                      <option value="">All files</option>
+                    </select>
+                  </label>
+                  <button type="button" class="app-btn app-btn--primary" data-filter-ok="documents">OK</button>
+                </div>
+              </div>
+            </div>
+            <div class="doc-groups" id="files-list"></div>
+          </section>
+        </section>
+
+        <section class="view hidden" data-view="enquiries" id="view-enquiries">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Enquiries</h1>
+              <p class="app-sub">Potential clients and quote requests.</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <section class="panel">
+              <div class="panel__header">
+                <h2>All enquiries</h2>
+                <div class="filter-wrap">
+                  <button type="button" class="icon-btn filter-btn" id="enquiry-filter-btn" aria-label="Filter enquiries" aria-expanded="false" aria-controls="enquiry-filters">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 5h16l-6.2 7.4V19l-3.6 1.8v-8.4L4 5z"></path>
+                    </svg>
+                  </button>
+                  <div class="filter-bar filter-pop hidden" id="enquiry-filters">
+                    <label>Status
+                      <select id="enquiry-filter-status">
+                        <option value="">All statuses</option>
+                        <option value="new">New</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="quoted">Quoted</option>
+                        <option value="closed">Closed</option>
+                      </select>
+                    </label>
+                    <button type="button" class="app-btn app-btn--primary" data-filter-ok="enquiries">OK</button>
+                  </div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="app-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="enquiries-body"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel__header"><h2>Add enquiry</h2></div>
+              <form id="enquiry-form" class="form-grid">
+                <label>Name <input name="name" required></label>
+                <label>Company <input name="company"></label>
+                <label>Email <input type="email" name="email" required></label>
+                <label>Phone <input name="phone"></label>
+                <label>Message <textarea name="message"></textarea></label>
+                <div class="form-actions">
+                  <button type="submit" class="app-btn app-btn--primary">Save enquiry</button>
+                </div>
+              </form>
+            </section>
+          </div>
+          <section class="panel hidden" id="enquiry-detail">
+            <div class="panel__header">
+              <h2>Enquiry</h2>
+              <button type="button" class="app-btn app-btn--ghost" id="enquiry-close">Close</button>
+            </div>
+            <form id="enquiry-edit-form" class="form-grid form-grid--2">
+              <label>Name <input name="name" required></label>
+              <label>Company <input name="company"></label>
+              <label>Email <input type="email" name="email" required></label>
+              <label>Phone <input name="phone"></label>
+              <label>Status
+                <select name="status">
+                  <option value="new">New</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="quoted">Quoted</option>
+                  <option value="closed">Closed</option>
+                </select>
+              </label>
+              <label class="span-2">Message <textarea name="message"></textarea></label>
+              <div class="form-actions span-2">
+                <button type="submit" class="app-btn app-btn--primary">Save enquiry</button>
+                <button type="button" class="app-btn" id="enquiry-to-client">Create client</button>
+                <button type="button" class="app-btn" id="enquiry-delete">Delete</button>
+              </div>
+            </form>
+          </section>
+        </section>
+
+        <section class="view hidden" data-view="proposals" id="view-proposals">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Proposals &amp; Contracts</h1>
+              <p class="app-sub">Quotes and signed agreements before you invoice.</p>
+              <p class="agreement-flow muted">Typical path: <strong>Proposal</strong> (quote sent) → <strong>Contract</strong> (signed) → <strong>Invoice</strong> (deposit or final) → <strong>Payment</strong> (money received).</p>
+            </div>
+          </div>
+          <div class="grid-2" id="proposals-list-wrap">
+            <section class="panel">
+              <div class="panel__header">
+                <h2>All records</h2>
+                <div class="filter-wrap">
+                  <button type="button" class="icon-btn filter-btn" id="proposal-filter-btn" aria-label="Filter proposals" aria-expanded="false" aria-controls="proposal-filters">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 5h16l-6.2 7.4V19l-3.6 1.8v-8.4L4 5z"></path>
+                    </svg>
+                  </button>
+                  <div class="filter-bar filter-pop hidden" id="proposal-filters">
+                    <label>Type
+                      <select id="proposal-filter-kind">
+                        <option value="">All types</option>
+                        <option value="proposal">Proposal</option>
+                        <option value="contract">Contract</option>
+                      </select>
+                    </label>
+                    <label>Status
+                      <select id="proposal-filter-status">
+                        <option value="">All statuses</option>
+                        <option value="draft">Draft</option>
+                        <option value="sent">Sent</option>
+                        <option value="accepted">Accepted</option>
+                        <option value="signed">Signed</option>
+                        <option value="declined">Declined</option>
+                        <option value="revision_requested">Changes requested</option>
+                        <option value="cancelled">Cancelled</option>
+                      </select>
+                    </label>
+                    <label>Client
+                      <select id="proposal-filter-client">
+                        <option value="">All clients</option>
+                      </select>
+                    </label>
+                    <button type="button" class="app-btn app-btn--primary" data-filter-ok="proposals">OK</button>
+                  </div>
+                </div>
+              </div>
+              <label class="client-search">
+                <span class="visually-hidden">Search proposals</span>
+                <input id="proposal-search" type="search" placeholder="Search title or scope" autocomplete="off">
+              </label>
+              <div class="list-toolbar">
+                <label>Show
+                  <select id="proposal-page-size">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="all">All</option>
+                  </select>
+                </label>
+                <span id="proposal-page-label" class="muted">Page 1 of 1</span>
+                <button type="button" class="app-btn" id="proposal-prev" aria-label="Previous page">Prev</button>
+                <button type="button" class="app-btn" id="proposal-next" aria-label="Next page">Next</button>
+              </div>
+              <div class="table-wrap">
+                <table class="app-table">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Client</th>
+                      <th>Type</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="proposals-body"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel__header"><h2>New proposal</h2></div>
+              <form id="proposal-form" class="form-grid">
+                <label>Client
+                  <select name="client_id" id="proposal-client-id" required></select>
+                </label>
+                <label>Project
+                  <select name="project_id" id="proposal-project-id">
+                    <option value="">No project yet</option>
+                  </select>
+                </label>
+                <label>Title <input name="title" required placeholder="Nightpress — Standard tier"></label>
+                <label>Quoted price
+                  <span class="price-field"><span aria-hidden="true">£</span><input name="amount" inputmode="decimal" placeholder="600"></span>
+                </label>
+                <label class="span-2">Scope <textarea name="scope" placeholder="Pages, timeline, revision rounds…"></textarea></label>
+                <label>Status
+                  <select name="status">
+                    <option value="draft">Draft</option>
+                    <option value="sent">Sent</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="declined">Declined</option>
+                    <option value="revision_requested">Changes requested</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </label>
+                <label>Sent on <input type="date" name="sent_on"></label>
+                <label class="span-2">Notes <textarea name="notes"></textarea></label>
+                <div class="form-actions span-2">
+                  <button type="submit" class="app-btn app-btn--primary">Save proposal</button>
+                </div>
+              </form>
+            </section>
+          </div>
+          <section class="panel hidden" id="proposal-detail">
+            <div class="panel__header">
+              <h2 id="proposal-detail-title">Proposal</h2>
+              <button type="button" class="app-btn app-btn--ghost" id="proposal-close">Close</button>
+            </div>
+            <form id="proposal-edit-form" class="form-grid form-grid--2">
+              <label>Client
+                <select name="client_id" id="proposal-edit-client-id" required></select>
+              </label>
+              <label>Project
+                <select name="project_id" id="proposal-edit-project-id">
+                  <option value="">No project</option>
+                </select>
+              </label>
+              <label>Type
+                <select name="kind" id="proposal-edit-kind">
+                  <option value="proposal">Proposal</option>
+                  <option value="contract">Contract</option>
+                </select>
+              </label>
+              <label>Title <input name="title" required></label>
+              <label>Amount
+                <span class="price-field"><span aria-hidden="true">£</span><input name="amount" inputmode="decimal"></span>
+              </label>
+              <label class="span-2">Scope <textarea name="scope"></textarea></label>
+              <label id="proposal-edit-status-wrap">Status
+                <select name="status" id="proposal-edit-status"></select>
+              </label>
+              <label>Sent on <input type="date" name="sent_on"></label>
+              <label>Accepted / signed on <input type="date" name="completed_on"></label>
+              <label class="span-2">Notes <textarea name="notes"></textarea></label>
+              <div class="span-2 hidden" id="proposal-client-response">
+                <h3 class="subhead">Client response</h3>
+                <p class="muted" id="proposal-responded-at"></p>
+                <p class="field-help hidden" id="proposal-decline-reason"></p>
+                <p class="field-help hidden" id="proposal-client-message"></p>
+              </div>
+              <p class="muted span-2" id="proposal-links"></p>
+              <div class="form-actions span-2">
+                <button type="submit" class="app-btn app-btn--primary">Save</button>
+                <button type="button" class="app-btn" id="proposal-to-contract" hidden>Create contract from proposal</button>
+                <button type="button" class="app-btn app-btn--primary" id="proposal-to-invoice" hidden>Create deposit invoice</button>
+                <button type="button" class="app-btn" id="proposal-open-contract" hidden>Open contract</button>
+                <button type="button" class="app-btn" id="proposal-open-parent" hidden>Open proposal</button>
+                <button type="button" class="app-btn" id="proposal-delete">Delete</button>
+              </div>
+            </form>
+          </section>
+        </section>
+
+        <section class="view hidden" data-view="invoices" id="view-invoices">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Invoices</h1>
+              <p class="app-sub">Deposits, final payments, and amounts still owed.</p>
+            </div>
+          </div>
+          <div class="grid-2" id="invoices-list-wrap">
+            <section class="panel">
+              <div class="panel__header">
+                <h2>All invoices</h2>
+                <div class="filter-wrap">
+                  <button type="button" class="icon-btn filter-btn" id="invoice-filter-btn" aria-label="Filter invoices" aria-expanded="false" aria-controls="invoice-filters">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 5h16l-6.2 7.4V19l-3.6 1.8v-8.4L4 5z"></path>
+                    </svg>
+                  </button>
+                  <div class="filter-bar filter-pop hidden" id="invoice-filters">
+                    <label>Status
+                      <select id="invoice-filter-status">
+                        <option value="">All statuses</option>
+                        <option value="draft">Draft</option>
+                        <option value="sent">Sent</option>
+                        <option value="overdue">Overdue</option>
+                        <option value="paid">Paid</option>
+                        <option value="cancelled">Cancelled</option>
+                      </select>
+                    </label>
+                    <label>Client
+                      <select id="invoice-filter-client">
+                        <option value="">All clients</option>
+                      </select>
+                    </label>
+                    <button type="button" class="app-btn app-btn--primary" data-filter-ok="invoices">OK</button>
+                  </div>
+                </div>
+              </div>
+              <label class="client-search">
+                <span class="visually-hidden">Search invoices</span>
+                <input id="invoice-search" type="search" placeholder="Search invoices" autocomplete="off">
+              </label>
+              <div class="invoice-bulk">
+                <label>
+                  <input type="checkbox" id="invoice-select-all" aria-label="Select all invoices">
+                  Select all
+                </label>
+                <button type="button" class="app-btn" id="invoice-delete-selected">Delete selected</button>
+                <button type="button" class="app-btn" id="invoice-delete-all">Delete all</button>
+              </div>
+              <div class="list-toolbar">
+                <label>Show
+                  <select id="invoice-page-size">
+                    <option value="10" selected>10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="all">All</option>
+                  </select>
+                </label>
+              </div>
+              <div class="table-wrap">
+                <table class="app-table">
+                  <thead>
+                    <tr>
+                      <th class="invoice-check"><span class="visually-hidden">Select</span></th>
+                      <th>Invoice</th>
+                      <th>Client</th>
+                      <th>Full price</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                      <th>Due</th>
+                    </tr>
+                  </thead>
+                  <tbody id="invoices-body"></tbody>
+                </table>
+              </div>
+              <div class="list-pager">
+                <button type="button" class="app-btn" id="invoice-prev">Previous</button>
+                <span id="invoice-page-label">Page 1</span>
+                <button type="button" class="app-btn" id="invoice-next">Next</button>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel__header"><h2>Add invoice</h2></div>
+              <form id="invoice-form" class="form-grid">
+                <label>Client
+                  <select name="client_id" id="invoice-client-id" required></select>
+                </label>
+                <label>Project
+                  <select name="project_id" id="invoice-project-id">
+                    <option value="">No project</option>
+                  </select>
+                </label>
+                <label>Type
+                  <select name="kind">
+                    <option value="deposit">Deposit</option>
+                    <option value="final">Final payment</option>
+                    <option value="instalment">Instalment</option>
+                    <option value="other">Full price</option>
+                    <option value="extra">Other</option>
+                    <option value="maintenance">Maintenance</option>
+                  </select>
+                </label>
+                <label>Full price
+                  <span class="price-field"><span aria-hidden="true">£</span><input name="full_price" inputmode="decimal" placeholder="900"></span>
+                </label>
+                <label>Deposit
+                  <span class="price-field"><span aria-hidden="true">£</span><input name="deposit_amount" inputmode="decimal" placeholder="0" value="0"></span>
+                </label>
+                <label class="hidden" data-instalments>Instalments
+                  <input name="instalment_count" type="number" min="1" max="99" value="2" inputmode="numeric">
+                </label>
+                <label>Amount
+                  <span class="price-field"><span aria-hidden="true">£</span><input name="amount" inputmode="decimal" placeholder="200" required></span>
+                </label>
+                <div class="invoice-balance hidden" id="invoice-create-balance"></div>
+                <label>Status
+                  <select name="status">
+                    <option value="draft">Draft</option>
+                    <option value="sent">Sent</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </label>
+                <label>Issue date <input type="date" name="issued_on"></label>
+                <label>Due date <input type="date" name="due_date"></label>
+                <label>Notes <textarea name="notes" placeholder="What this invoice covers"></textarea></label>
+                <div class="form-actions">
+                  <button type="submit" class="app-btn app-btn--primary">Create invoice</button>
+                </div>
+              </form>
+            </section>
+          </div>
+          <section class="panel hidden" id="invoice-detail">
+            <div class="panel__header">
+              <h2 id="invoice-detail-title">Invoice</h2>
+              <button type="button" class="app-btn app-btn--ghost" id="invoice-close">Close</button>
+            </div>
+            <form id="invoice-edit-form" class="form-grid form-grid--2">
+              <label>Client
+                <select name="client_id" id="invoice-edit-client-id" required></select>
+              </label>
+              <label>Project
+                <select name="project_id" id="invoice-edit-project-id">
+                  <option value="">No project</option>
+                </select>
+              </label>
+              <label>Type
+                <select name="kind">
+                  <option value="deposit">Deposit</option>
+                  <option value="final">Final payment</option>
+                  <option value="instalment">Instalment</option>
+                  <option value="other">Full price</option>
+                  <option value="extra">Other</option>
+                  <option value="maintenance">Maintenance</option>
+                </select>
+              </label>
+              <label>Full price
+                <span class="price-field"><span aria-hidden="true">£</span><input name="full_price" inputmode="decimal"></span>
+              </label>
+              <label>Deposit
+                <span class="price-field"><span aria-hidden="true">£</span><input name="deposit_amount" inputmode="decimal"></span>
+              </label>
+              <label class="hidden" data-instalments>Instalments
+                <input name="instalment_count" type="number" min="1" max="99" value="2" inputmode="numeric">
+              </label>
+              <label>Amount
+                <span class="price-field"><span aria-hidden="true">£</span><input name="amount" inputmode="decimal" required></span>
+              </label>
+              <div class="invoice-balance hidden span-2" id="invoice-balance"></div>
+              <label>Status
+                <select name="status">
+                  <option value="draft">Draft</option>
+                  <option value="sent">Sent</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </label>
+              <label>Issue date <input type="date" name="issued_on"></label>
+              <label>Due date <input type="date" name="due_date"></label>
+              <label class="span-2">Notes <textarea name="notes"></textarea></label>
+              <div class="form-actions span-2">
+                <button type="submit" class="app-btn app-btn--primary">Save invoice</button>
+                <button type="button" class="app-btn" id="invoice-download">Download PDF</button>
+                <button type="button" class="app-btn" id="invoice-delete">Delete</button>
+              </div>
+            </form>
+          </section>
+        </section>
+
+        <section class="view hidden" data-view="payments" id="view-payments">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Payments</h1>
+              <p class="app-sub">Money received from clients, including part payments.</p>
+            </div>
+          </div>
+          <div class="stats stats--payments" aria-label="Payment totals">
+            <article class="stat">
+              <span class="stat__label">Received</span>
+              <span class="stat__value" id="payment-total">£0.00</span>
+            </article>
+            <article class="stat">
+              <span class="stat__label">This month</span>
+              <span class="stat__value" id="payment-month">£0.00</span>
+            </article>
+            <article class="stat">
+              <span class="stat__label">Pending</span>
+              <span class="stat__value" id="payment-pending">£0.00</span>
+            </article>
+          </div>
+          <section class="panel pending-panel" id="pending-payments">
+            <div class="panel__header">
+              <h2>Pending payments</h2>
+            </div>
+            <p class="app-sub">Clients who still have money to pay.</p>
+            <div class="table-wrap">
+              <table class="app-table">
+                <thead>
+                  <tr>
+                    <th>Client</th>
+                    <th>Job</th>
+                    <th>Still to pay</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="pending-payments-body"></tbody>
+              </table>
+            </div>
+          </section>
+          <div class="grid-2" id="payments-list-wrap">
+            <section class="panel">
+              <div class="panel__header">
+                <h2>All payments</h2>
+                <div class="filter-wrap">
+                  <button type="button" class="icon-btn filter-btn" id="payment-filter-btn" aria-label="Filter payments" aria-expanded="false" aria-controls="payment-filters">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 5h16l-6.2 7.4V19l-3.6 1.8v-8.4L4 5z"></path>
+                    </svg>
+                  </button>
+                  <div class="filter-bar filter-pop hidden" id="payment-filters">
+                    <label>Client
+                      <select id="payment-filter-client">
+                        <option value="">All clients</option>
+                      </select>
+                    </label>
+                    <label>Method
+                      <select id="payment-filter-method">
+                        <option value="">All methods</option>
+                        <option value="bank">Bank transfer</option>
+                        <option value="card">Card</option>
+                        <option value="cash">Cash</option>
+                        <option value="other">Other</option>
+                      </select>
+                    </label>
+                    <label>Date
+                      <input type="date" id="payment-filter-date">
+                    </label>
+                    <button type="button" class="app-btn app-btn--primary" data-filter-ok="payments">OK</button>
+                  </div>
+                </div>
+              </div>
+              <label class="client-search">
+                <span class="visually-hidden">Search payments</span>
+                <input id="payment-search" type="search" placeholder="Search payments" autocomplete="off">
+              </label>
+              <div class="list-toolbar">
+                <label>Show
+                  <select id="payment-page-size">
+                    <option value="10" selected>10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="all">All</option>
+                  </select>
+                </label>
+              </div>
+              <div class="table-wrap">
+                <table class="app-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Client</th>
+                      <th>Invoice</th>
+                      <th>Amount</th>
+                      <th>Method</th>
+                    </tr>
+                  </thead>
+                  <tbody id="payments-body"></tbody>
+                </table>
+              </div>
+              <div class="list-pager">
+                <button type="button" class="app-btn" id="payment-prev">Previous</button>
+                <span id="payment-page-label">Page 1</span>
+                <button type="button" class="app-btn" id="payment-next">Next</button>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel__header"><h2>Record payment</h2></div>
+              <form id="payment-form" class="form-grid">
+                <label>Client
+                  <select name="client_id" id="payment-client-id" required></select>
+                </label>
+                <label>Invoice
+                  <select name="invoice_id" id="payment-invoice-id">
+                    <option value="">No invoice</option>
+                  </select>
+                </label>
+                <label>Project
+                  <select name="project_id" id="payment-project-id">
+                    <option value="">No project</option>
+                  </select>
+                </label>
+                <label>Amount
+                  <span class="price-field"><span aria-hidden="true">£</span><input name="amount" inputmode="decimal" placeholder="200" required></span>
+                </label>
+                <p class="field-help" id="payment-remaining"></p>
+                <label>Method
+                  <select name="method">
+                    <option value="bank">Bank transfer</option>
+                    <option value="card">Card</option>
+                    <option value="cash">Cash</option>
+                  </select>
+                </label>
+                <label>Date received <input type="date" name="paid_on"></label>
+                <label>Reference <input name="reference" placeholder="Bank reference"></label>
+                <label>Notes <textarea name="notes" placeholder="What this payment covers"></textarea></label>
+                <div class="form-actions">
+                  <button type="submit" class="app-btn app-btn--primary">Record payment</button>
+                </div>
+              </form>
+            </section>
+          </div>
+          <section class="panel hidden" id="payment-detail">
+            <div class="panel__header">
+              <h2>Payment</h2>
+              <button type="button" class="app-btn app-btn--ghost" id="payment-close">Close</button>
+            </div>
+            <form id="payment-edit-form" class="form-grid form-grid--2">
+              <label>Client
+                <select name="client_id" id="payment-edit-client-id" required></select>
+              </label>
+              <label>Invoice
+                <select name="invoice_id" id="payment-edit-invoice-id">
+                  <option value="">No invoice</option>
+                </select>
+              </label>
+              <label>Project
+                <select name="project_id" id="payment-edit-project-id">
+                  <option value="">No project</option>
+                </select>
+              </label>
+              <label>Amount
+                <span class="price-field"><span aria-hidden="true">£</span><input name="amount" inputmode="decimal" required></span>
+              </label>
+              <p class="field-help span-2" id="payment-edit-remaining"></p>
+              <label>Method
+                <select name="method">
+                  <option value="bank">Bank transfer</option>
+                  <option value="card">Card</option>
+                  <option value="cash">Cash</option>
+                </select>
+              </label>
+              <label>Date received <input type="date" name="paid_on"></label>
+              <label>Reference <input name="reference"></label>
+              <label class="span-2">Notes <textarea name="notes"></textarea></label>
+              <div class="form-actions span-2">
+                <button type="submit" class="app-btn app-btn--primary">Save payment</button>
+                <button type="button" class="app-btn" id="payment-delete">Delete</button>
+              </div>
+            </form>
+          </section>
+        </section>
+
+        <section class="view hidden" data-view="revenue" id="view-revenue">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Expenses &amp; Revenue</h1>
+              <p class="app-sub">Money received from payments, studio costs, and what is left.</p>
+            </div>
+          </div>
+          <section class="panel pending-panel money-chart-panel">
+            <div class="panel__header">
+              <h2>Spent and Earned</h2>
+              <div class="money-chart-tools">
+                <div class="money-chart-zoom" role="group" aria-label="Chart zoom">
+                  <button type="button" class="app-btn" id="chart-zoom-out" aria-label="Zoom out">−</button>
+                  <button type="button" class="app-btn" id="chart-zoom-in" aria-label="Zoom in">+</button>
+                  <button type="button" class="app-btn" id="chart-zoom-reset">Reset</button>
+                </div>
+                <div class="filter-wrap">
+                  <button type="button" class="icon-btn filter-btn" id="chart-filter-btn" aria-label="Filter chart" aria-expanded="false" aria-controls="chart-filters">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 5h16l-6.2 7.4V19l-3.6 1.8v-8.4L4 5z"></path>
+                    </svg>
+                  </button>
+                  <div class="filter-bar filter-pop hidden" id="chart-filters">
+                    <label class="check-label"><input type="checkbox" id="chart-filter-earned" checked> Earned</label>
+                    <label class="check-label"><input type="checkbox" id="chart-filter-spent" checked> Spent</label>
+                    <label class="check-label"><input type="checkbox" id="chart-filter-invoices" checked> Invoices</label>
+                    <button type="button" class="app-btn app-btn--primary" data-filter-ok="chart">OK</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="money-legend" aria-hidden="true">
+              <span><i class="money-legend__earned"></i>Earned</span>
+              <span><i class="money-legend__spent"></i>Spent</span>
+              <span><i class="money-legend__invoice"></i>Invoices</span>
+            </div>
+            <div id="revenue-chart" class="money-chart-wrap"></div>
+          </section>
+          <div class="stats stats--revenue" aria-label="Revenue and expense totals">
+            <article class="stat">
+              <span class="stat__label">Revenue</span>
+              <span class="stat__value" id="revenue-total">£0.00</span>
+              <span class="stat__note" id="revenue-month">This month £0.00</span>
+            </article>
+            <article class="stat">
+              <span class="stat__label">Expenses</span>
+              <span class="stat__value" id="expense-total">£0.00</span>
+              <span class="stat__note" id="expense-month">This month £0.00</span>
+            </article>
+            <article class="stat">
+              <span class="stat__label">Profit</span>
+              <span class="stat__value" id="profit-total">£0.00</span>
+              <span class="stat__note">Revenue minus expenses</span>
+            </article>
+            <article class="stat">
+              <span class="stat__label">This month</span>
+              <span class="stat__value" id="profit-month">£0.00</span>
+              <span class="stat__note">This month’s profit</span>
+            </article>
+          </div>
+          <section class="panel pending-panel">
+            <div class="panel__header">
+              <h2>By month</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="app-table">
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th>Revenue</th>
+                    <th>Expenses</th>
+                    <th>Profit</th>
+                  </tr>
+                </thead>
+                <tbody id="revenue-months-body"></tbody>
+              </table>
+            </div>
+          </section>
+          <div class="grid-2" id="expenses-list-wrap">
+            <section class="panel">
+              <div class="panel__header">
+                <h2>All expenses</h2>
+                <div class="filter-wrap">
+                  <button type="button" class="icon-btn filter-btn" id="expense-filter-btn" aria-label="Filter expenses" aria-expanded="false" aria-controls="expense-filters">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 5h16l-6.2 7.4V19l-3.6 1.8v-8.4L4 5z"></path>
+                    </svg>
+                  </button>
+                  <div class="filter-bar filter-pop hidden" id="expense-filters">
+                    <label>Category
+                      <select id="expense-filter-category">
+                        <option value="">All categories</option>
+                        <option value="software">Software</option>
+                        <option value="domains">Domains</option>
+                        <option value="hosting">Hosting</option>
+                        <option value="hardware">Hardware</option>
+                        <option value="travel">Travel</option>
+                        <option value="subcontract">Subcontractor</option>
+                        <option value="marketing">Marketing</option>
+                        <option value="other">Other</option>
+                      </select>
+                    </label>
+                    <label>Project
+                      <select id="expense-filter-project">
+                        <option value="">All projects</option>
+                      </select>
+                    </label>
+                    <label>Date
+                      <input type="date" id="expense-filter-date">
+                    </label>
+                    <button type="button" class="app-btn app-btn--primary" data-filter-ok="expenses">OK</button>
+                  </div>
+                </div>
+              </div>
+              <label class="client-search">
+                <span class="visually-hidden">Search expenses</span>
+                <input id="expense-search" type="search" placeholder="Search expenses" autocomplete="off">
+              </label>
+              <div class="list-toolbar">
+                <label>Show
+                  <select id="expense-page-size">
+                    <option value="10" selected>10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="all">All</option>
+                  </select>
+                </label>
+              </div>
+              <div class="table-wrap">
+                <table class="app-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Description</th>
+                      <th>Category</th>
+                      <th>Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="expenses-body"></tbody>
+                </table>
+              </div>
+              <div class="list-pager">
+                <button type="button" class="app-btn" id="expense-prev">Previous</button>
+                <span id="expense-page-label">Page 1</span>
+                <button type="button" class="app-btn" id="expense-next">Next</button>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel__header"><h2>Add expense</h2></div>
+              <form id="expense-form" class="form-grid">
+                <label>Description <input name="description" maxlength="160" placeholder="What this cost was for" required></label>
+                <label>Category
+                  <select name="category">
+                    <option value="software">Software</option>
+                    <option value="domains">Domains</option>
+                    <option value="hosting">Hosting</option>
+                    <option value="hardware">Hardware</option>
+                    <option value="travel">Travel</option>
+                    <option value="subcontract">Subcontractor</option>
+                    <option value="marketing">Marketing</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+                <label>Project
+                  <select name="project_id" id="expense-project-id">
+                    <option value="">No project</option>
+                  </select>
+                </label>
+                <label>Amount
+                  <span class="price-field"><span aria-hidden="true">£</span><input name="amount" inputmode="decimal" placeholder="20" required></span>
+                </label>
+                <label>Date paid <input type="date" name="spent_on"></label>
+                <label>Notes <textarea name="notes" placeholder="Anything to remember about this cost"></textarea></label>
+                <div class="form-actions">
+                  <button type="submit" class="app-btn app-btn--primary">Add expense</button>
+                </div>
+              </form>
+            </section>
+          </div>
+          <section class="panel hidden" id="expense-detail">
+            <div class="panel__header">
+              <h2>Expense</h2>
+              <button type="button" class="app-btn app-btn--ghost" id="expense-close">Close</button>
+            </div>
+            <form id="expense-edit-form" class="form-grid form-grid--2">
+              <label>Description <input name="description" maxlength="160" required></label>
+              <label>Category
+                <select name="category">
+                  <option value="software">Software</option>
+                  <option value="domains">Domains</option>
+                  <option value="hosting">Hosting</option>
+                  <option value="hardware">Hardware</option>
+                  <option value="travel">Travel</option>
+                  <option value="subcontract">Subcontractor</option>
+                  <option value="marketing">Marketing</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+              <label>Project
+                <select name="project_id" id="expense-edit-project-id">
+                  <option value="">No project</option>
+                </select>
+              </label>
+              <label>Amount
+                <span class="price-field"><span aria-hidden="true">£</span><input name="amount" inputmode="decimal" required></span>
+              </label>
+              <label>Date paid <input type="date" name="spent_on"></label>
+              <label class="span-2">Notes <textarea name="notes"></textarea></label>
+              <div class="form-actions span-2">
+                <button type="submit" class="app-btn app-btn--primary">Save expense</button>
+                <button type="button" class="app-btn" id="expense-delete">Delete</button>
+              </div>
+            </form>
+          </section>
+        </section>
+
+        <section class="view hidden" data-view="activity" id="view-activity">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Activity</h1>
+              <p class="app-sub">Creates, updates, and deletes across the dashboard.</p>
+            </div>
+          </div>
+          <section class="panel">
+            <div class="activity-toolbar">
+              <div class="activity-filters">
+                <label>Date
+                  <input type="date" id="activity-filter-date">
+                </label>
+                <label>User
+                  <select id="activity-filter-user">
+                    <option value="">All users</option>
+                  </select>
+                </label>
+                <label>Action
+                  <select id="activity-filter-action">
+                    <option value="">All actions</option>
+                    <option value="created">Created</option>
+                    <option value="updated">Updated</option>
+                    <option value="deleted">Deleted</option>
+                  </select>
+                </label>
+              </div>
+              <label>Show
+                <select id="activity-page-size">
+                  <option value="10" selected>10</option>
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                  <option value="all">All</option>
+                </select>
+              </label>
+            </div>
+            <div class="activity-head" aria-hidden="true">
+              <span>Time</span>
+              <span>User</span>
+              <span>Action</span>
+              <span>Description</span>
+            </div>
+            <ul class="activity-list" id="activity-list"></ul>
+            <div class="activity-pager">
+              <button type="button" class="app-btn" id="activity-prev">Previous</button>
+              <span id="activity-page-label">Page 1</span>
+              <button type="button" class="app-btn" id="activity-next">Next</button>
+            </div>
+          </section>
+        </section>
+
+        <section class="view hidden" data-view="settings" id="view-settings">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title">Settings</h1>
+              <p class="app-sub">Appearance for this browser.</p>
+            </div>
+          </div>
+          <section class="panel">
+            <form id="settings-form" class="form-grid">
+              <label>Theme
+                <select name="theme" id="theme-select">
+                  <option value="dark">Dark</option>
+                  <option value="light">Light</option>
+                </select>
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="app-btn app-btn--primary">Save settings</button>
+              </div>
+            </form>
+            <p class="muted">Admin sign-in stays paused while the dashboard is being built.</p>
+          </section>
+        </section>
+
+        <section class="view hidden" data-view="later" id="view-later">
+          <div class="view-head">
+            <div>
+              <h1 class="app-title" id="later-title">Coming later</h1>
+              <p class="app-sub" id="later-copy">This section is planned for a later pass.</p>
+            </div>
+          </div>
+          <section class="panel">
+            <p class="empty">This area is in the sidebar so the layout matches the plan. It will be filled in a later phase.</p>
+          </section>
+        </section>
+      </main>
+    </div>
   </div>
 
   <script type="module" src="../assets/js/admin.js"></script>

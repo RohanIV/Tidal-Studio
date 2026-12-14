@@ -32,6 +32,17 @@
       }
     })();
   </script>
+  <script>
+    (function () {
+      var hash = window.location.hash || '';
+      var search = window.location.search || '';
+      var hashPattern = /^#(confirmation_token|recovery_token|invite_token|email_change_token|access_token)=/;
+      var queryPattern = /(?:^|[?&])(confirmation_token|recovery_token|invite_token|email_change_token|access_token)=/;
+      if (hashPattern.test(hash) || queryPattern.test(search)) {
+        window.location.replace('/pages/login.html' + search + hash);
+      }
+    })();
+  </script>
 </head>
 <body>
 

@@ -3,6 +3,7 @@ import { getStore } from '@netlify/blobs'
 import { isAdmin, requireAdminOrClient } from './lib/auth.mts'
 import { db } from './lib/db.mts'
 import { error, json, methodNotAllowed } from './lib/http.mts'
+import { clientAndProject, logActivity } from './lib/activity.mts'
 
 const MAX_BYTES = 10 * 1024 * 1024
 const ALLOWED_TYPES = new Set([
@@ -38,7 +39,7 @@ export default async (req: Request, _context: Context) => {
       }
 
       const documents = await db.sql`
-        SELECT id, project_id, client_id, filename, content_type, byte_size, uploaded_by, created_at
+        SELECT id, project_id, client_id, filename, content_type, byte_size, uploaded_by, category, created_at
         FROM documents
         WHERE project_id = ${projectId}
         ORDER BY created_at DESC
@@ -50,13 +51,12 @@ export default async (req: Request, _context: Context) => {
       const documents = await db.sql`
         SELECT
           d.id, d.project_id, d.client_id, d.filename, d.content_type,
-          d.byte_size, d.uploaded_by, d.created_at,
+          d.byte_size, d.uploaded_by, d.category, d.created_at,
           p.title AS project_title, c.name AS client_name
         FROM documents d
         JOIN projects p ON p.id = d.project_id
         JOIN clients c ON c.id = d.client_id
         ORDER BY d.created_at DESC
-        LIMIT 100
       `
       return json({ documents })
     }
@@ -64,7 +64,7 @@ export default async (req: Request, _context: Context) => {
     const documents = await db.sql`
       SELECT
         d.id, d.project_id, d.client_id, d.filename, d.content_type,
-        d.byte_size, d.uploaded_by, d.created_at,
+        d.byte_size, d.uploaded_by, d.category, d.created_at,
         p.title AS project_title
       FROM documents d
       JOIN projects p ON p.id = d.project_id
@@ -78,6 +78,12 @@ export default async (req: Request, _context: Context) => {
     const form = await req.formData()
     const file = form.get('file')
     const projectId = Number(form.get('project_id'))
+    const requestedCategory = String(form.get('category') || 'project').trim()
+    const [matchedType] = await db.sql`
+      SELECT slug FROM document_types WHERE slug = ${requestedCategory} LIMIT 1
+    `
+    if (!matchedType) return error('Choose a file type')
+    const category = matchedType.slug as string
 
     if (!(file instanceof File)) return error('file is required')
     if (!Number.isFinite(projectId) || projectId <= 0) {
@@ -101,6 +107,17 @@ export default async (req: Request, _context: Context) => {
     if (!isAdmin(user) && project.client_id !== client!.id) {
       return error('Forbidden', 403)
     }
+    if (!isAdmin(user) && category !== 'project') {
+      return error('Clients can only upload project files')
+    }
+
+    const [duplicate] = await db.sql`
+      SELECT id FROM documents
+      WHERE project_id = ${projectId}
+        AND lower(filename) = lower(${file.name})
+      LIMIT 1
+    `
+    if (duplicate) return error('A file with this name already exists on this project.', 409)
 
     const uploadedBy = isAdmin(user) ? 'admin' : 'client'
     const ownerClientId = project.client_id as number
@@ -118,7 +135,7 @@ export default async (req: Request, _context: Context) => {
 
     const [document] = await db.sql`
       INSERT INTO documents (
-        project_id, client_id, blob_key, filename, content_type, byte_size, uploaded_by
+        project_id, client_id, blob_key, filename, content_type, byte_size, uploaded_by, category
       )
       VALUES (
         ${projectId},
@@ -127,11 +144,19 @@ export default async (req: Request, _context: Context) => {
         ${file.name},
         ${file.type || 'application/octet-stream'},
         ${file.size},
-        ${uploadedBy}
+        ${uploadedBy},
+        ${category}
       )
-      RETURNING id, project_id, client_id, filename, content_type, byte_size, uploaded_by, created_at
+      RETURNING id, project_id, client_id, filename, content_type, byte_size, uploaded_by, category, created_at
     `
 
+    const place = await clientAndProject(ownerClientId, projectId)
+    await logActivity(
+      'created',
+      'document',
+      Number(document.id),
+      `Document ${document.filename} uploaded to ${place.projectTitle || 'a project'}${place.clientName ? ` for ${place.clientName}` : ''} as ${category}, by ${uploadedBy}`
+    )
     return json({ document }, 201)
   }
 
